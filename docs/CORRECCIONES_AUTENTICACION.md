@@ -1,3 +1,5 @@
+> **Documento antiguo.** Se conserva como historial y tiene direcciones que ya no existen. Lo vigente está en [API_DOCS.md](API_DOCS.md) y [VENDEDOR_SYSTEM.md](VENDEDOR_SYSTEM.md).
+
 # 🔧 Revisión y Correcciones del Sistema de Autenticación y Perfil
 
 ## ✅ Problemas Encontrados y Solucionados
