@@ -18,3 +18,11 @@
 /public/assets/
 /assets/vendor/
 ###< symfony/asset-mapper ###
+
+###> Urban Sole ###
+/privado/
+# Lo que suben los usuarios no va al repositorio (las fotos de ejemplo ya incluidas se conservan).
+/public/uploads/zapatillas/
+/public/uploads/documentos/
+###< Urban Sole ###
+/config/schema.json

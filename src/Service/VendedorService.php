@@ -2,81 +2,89 @@
 
 namespace App\Service;
 
-use App\Entity\Vendedor;
 use App\Entity\Usuario;
+use App\Entity\Vendedor;
+use App\Exception\ReglaIncumplida;
 use App\Repository\VendedorRepository;
+use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
 use Doctrine\ORM\EntityManagerInterface;
+use Symfony\Component\HttpFoundation\File\UploadedFile;
 
 class VendedorService
 {
     public function __construct(
         private EntityManagerInterface $entityManager,
-        private VendedorRepository $vendedorRepository
-    ) {}
+        private VendedorRepository $vendedorRepository,
+        private DocumentoVendedorService $documentos,
+    ) {
+    }
 
-    public function solicitarVendedor(Usuario $usuario, string $dni, string $documentoRuta): Vendedor
+    public function solicitarVendedor(Usuario $usuario, string $dni, ?UploadedFile $documento): Vendedor
     {
-        // Validar que no tenga ya una solicitud pendiente
-        $existente = $this->vendedorRepository->findOneBy(['usuario' => $usuario]);
-        if ($existente) {
-            throw new \Exception('Ya tienes una solicitud de vendedor pendiente');
+        if ($usuario->getVendedor()) {
+            throw new ReglaIncumplida('Ya has enviado una solicitud de vendedor.', 409);
         }
+        $dni = self::normalizarDni($dni) ?? throw new ReglaIncumplida('El DNI o NIE no es válido: revisa el número y la letra.');
+        $guardado = $this->documentos->guardar($documento ?? throw new ReglaIncumplida('Adjunta el documento.'));
 
-        $vendedor = new Vendedor();
-        $vendedor->setUsuario($usuario);
-        $vendedor->setDni($dni);
-        $vendedor->setDocumentacion($documentoRuta);
-        $vendedor->setEstado('PENDIENTE');
-        $vendedor->setFechaSolicitud(new \DateTime());
-
+        $vendedor = (new Vendedor())
+            ->setUsuario($usuario)
+            ->setDni($dni)
+            ->setDocumentacion($guardado)
+            ->setEstado('PENDIENTE')
+            ->setFechaSolicitud(new \DateTime());
         $this->entityManager->persist($vendedor);
-        $this->entityManager->flush();
+
+        try {
+            $this->entityManager->flush();
+        } catch (UniqueConstraintViolationException) { // doble clic: ya hay una solicitud, sobra el segundo archivo
+            $this->documentos->borrar($guardado);
+            throw new ReglaIncumplida('Ya has enviado una solicitud de vendedor.', 409);
+        }
 
         return $vendedor;
     }
 
-    public function aprobarVendedor(Vendedor $vendedor): Vendedor
+    public function aprobarVendedor(Vendedor $vendedor): void
     {
-        if ($vendedor->getEstado() !== 'PENDIENTE') {
-            throw new \Exception('Solo se pueden aprobar solicitudes pendientes');
-        }
-
-        $vendedor->setEstado('APROBADO');
+        $this->resolver($vendedor, 'APROBADO');
         $vendedor->setFechaAprobacion(new \DateTime());
-        
         $this->entityManager->flush();
-        return $vendedor;
     }
 
-    public function rechazarVendedor(Vendedor $vendedor): Vendedor
+    public function rechazarVendedor(Vendedor $vendedor): void
+    {
+        $this->resolver($vendedor, 'RECHAZADO');
+        $this->entityManager->flush();
+    }
+
+    /**
+     * @return list<Vendedor>
+     */
+    public function obtenerPorEstado(string $estado): array
+    {
+        return $this->vendedorRepository->findBy(['estado' => $estado], ['id' => 'ASC']);
+    }
+
+    /**
+     * Devuelve el DNI o NIE en mayúsculas y sin separadores, o null si la letra no corresponde al número.
+     */
+    public static function normalizarDni(string $texto): ?string
+    {
+        $dni = strtoupper(str_replace([' ', '-', '.'], '', $texto));
+        if (!preg_match('/^([XYZ]\d{7}|\d{8})([A-Z])$/', $dni, $partes)) {
+            return null;
+        }
+        $numero = (int) strtr($partes[1], ['X' => '0', 'Y' => '1', 'Z' => '2']);
+
+        return 'TRWAGMYFPDXBNJZSQVHLCKE'[$numero % 23] === $partes[2] ? $dni : null;
+    }
+
+    private function resolver(Vendedor $vendedor, string $estado): void
     {
         if ($vendedor->getEstado() !== 'PENDIENTE') {
-            throw new \Exception('Solo se pueden rechazar solicitudes pendientes');
+            throw new ReglaIncumplida('Esta solicitud ya estaba resuelta.', 409);
         }
-
-        $vendedor->setEstado('RECHAZADO');
-        $this->entityManager->flush();
-
-        return $vendedor;
-    }
-
-    public function obtenerSolicitudesPendientes(): array
-    {
-        return $this->vendedorRepository->findBy(['estado' => 'PENDIENTE']);
-    }
-
-    public function obtenerVendedoresAprobados(): array
-    {
-        return $this->vendedorRepository->findBy(['estado' => 'APROBADO']);
-    }
-
-    public function obtenerPorUsuario(Usuario $usuario): ?Vendedor
-    {
-        return $this->vendedorRepository->findOneBy(['usuario' => $usuario]);
-    }
-
-    public function obtenerPorId(int $id): ?Vendedor
-    {
-        return $this->vendedorRepository->find($id);
+        $vendedor->setEstado($estado);
     }
 }
