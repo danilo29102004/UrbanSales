@@ -1,6 +1,14 @@
 api_platform:
-    title: Hello API Platform
+    title: Urban Sole
+    description: Catálogo público de solo lectura.
     version: 1.0.0
+    # Se acepta también «application/json», que es lo que pide la app Android (sin esto recibe un error 406).
+    formats:
+        jsonld: ['application/ld+json', 'application/json']
+        html: ['text/html']
+    # La app Android lee la lista en «hydra:member»; sin esto el campo se llama «member».
+    serializer:
+        hydra_prefix: true
     defaults:
         stateless: true
         cache_headers:

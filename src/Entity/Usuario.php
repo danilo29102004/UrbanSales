@@ -3,19 +3,12 @@
 namespace App\Entity;
 
 use App\Repository\UsuarioRepository;
-use ApiPlatform\Metadata\ApiResource;
-use ApiPlatform\Metadata\Get;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\Security\Core\User\PasswordAuthenticatedUserInterface;
 use Symfony\Component\Security\Core\User\UserInterface;
 
-#[ApiResource(
-    operations: [
-        new Get(security: "is_granted('ROLE_ADMIN')"),
-    ]
-)]
 #[ORM\Entity(repositoryClass: UsuarioRepository::class)]
 class Usuario implements UserInterface, PasswordAuthenticatedUserInterface
 {
@@ -27,11 +20,20 @@ class Usuario implements UserInterface, PasswordAuthenticatedUserInterface
     #[ORM\Column(length: 255)]
     private ?string $nombre = null;
 
-    #[ORM\Column(length: 255)]
+    #[ORM\Column(length: 255, unique: true)]
     private ?string $email = null;
 
     #[ORM\Column(length: 255)]
     private ?string $password = null;
+
+    /**
+     * Roles guardados a mano (hoy solo ROLE_ADMIN, con la orden app:hacer-admin).
+     * Ser vendedor NO es un rol: se mira en vivo el estado de Vendedor (ver ZapatillaVoter).
+     *
+     * @var list<string>
+     */
+    #[ORM\Column(type: 'json')]
+    private array $roles = [];
 
     /**
      * @var Collection<int, Zapatilla>
@@ -88,9 +90,17 @@ class Usuario implements UserInterface, PasswordAuthenticatedUserInterface
 
     public function setEmail(string $email): static
     {
-        $this->email = $email;
+        $this->email = self::normalizarEmail($email);
 
         return $this;
+    }
+
+    /**
+     * Ana@Correo.es y ana@correo.es son la misma cuenta.
+     */
+    public static function normalizarEmail(string $email): string
+    {
+        return mb_strtolower(trim($email));
     }
 
     public function getPassword(): ?string
@@ -222,7 +232,22 @@ class Usuario implements UserInterface, PasswordAuthenticatedUserInterface
     // UserInterface methods
     public function getRoles(): array
     {
-        return ['ROLE_USER'];
+        return array_values(array_unique([...$this->roles, 'ROLE_USER']));
+    }
+
+    /**
+     * @param list<string> $roles
+     */
+    public function setRoles(array $roles): static
+    {
+        $this->roles = $roles;
+
+        return $this;
+    }
+
+    public function esVendedorAprobado(): bool
+    {
+        return $this->vendedor?->getEstado() === 'APROBADO';
     }
 
     public function eraseCredentials(): void
