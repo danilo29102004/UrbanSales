@@ -3,17 +3,8 @@
 namespace App\Entity;
 
 use App\Repository\CompradorRepository;
-use ApiPlatform\Metadata\ApiResource;
-use ApiPlatform\Metadata\Get;
-use ApiPlatform\Metadata\Put;
 use Doctrine\ORM\Mapping as ORM;
 
-#[ApiResource(
-    operations: [
-        new Get(security: "is_granted('ROLE_USER')"),
-        new Put(security: "is_granted('ROLE_USER')"),
-    ]
-)]
 #[ORM\Entity(repositoryClass: CompradorRepository::class)]
 class Comprador
 {

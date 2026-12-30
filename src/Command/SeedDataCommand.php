@@ -11,6 +11,7 @@ use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Output\OutputInterface;
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 
 #[AsCommand(name: 'app:seed-data', description: 'Seed test data')]
@@ -18,17 +19,26 @@ class SeedDataCommand extends Command
 {
     public function __construct(
         private EntityManagerInterface $em,
-        private UserPasswordHasherInterface $passwordHasher
+        private UserPasswordHasherInterface $passwordHasher,
+        #[Autowire('%kernel.environment%')] private string $entorno,
     ) {
         parent::__construct();
     }
 
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
+        // La cuenta de prueba tiene una contraseña que está escrita aquí: nunca en una web publicada.
+        if ($this->entorno === 'prod') {
+            $output->writeln('Los datos de prueba no se cargan en producción.');
+
+            return Command::FAILURE;
+        }
+
         // Crear categorías
         $categorias = [];
         foreach (['Running', 'Basketball', 'Casual', 'Lifestyle'] as $name) {
-            $cat = new Categoria();
+            // Se puede ejecutar varias veces: antes repetía categorías y zapatillas en cada ejecución.
+            $cat = $this->em->getRepository(Categoria::class)->findOneBy(['slug' => strtolower($name)]) ?? new Categoria();
             $cat->setNombre($name);
             $cat->setSlug(strtolower($name));
             $this->em->persist($cat);
@@ -80,6 +90,9 @@ class SeedDataCommand extends Command
         ];
 
         foreach ($zapatillas as [$modelo, $marca, $talla, $precio, $stock, $categoria]) {
+            if ($this->em->getRepository(Zapatilla::class)->findOneBy(['modelo' => $modelo, 'talla' => (string) $talla, 'vendedor' => $usuario])) {
+                continue;
+            }
             $z = new Zapatilla();
             $z->setModelo($modelo);
             $z->setMarca($marca);

@@ -1,6 +1,6 @@
 {% extends "base.html.twig" %}
 
-{% block title %}UrbanSole - Verified Authenticity{% endblock %}
+{% block title %}Urban Sole - Verified Authenticity{% endblock %}
 
 {% block body %}
 <style>
@@ -40,7 +40,7 @@
 
     .hero-description {
         font-size: 14px;
-        color: #666;
+        color: #595959;
         line-height: 1.6;
         margin-bottom: 40px;
     }
@@ -134,7 +134,7 @@
         font-weight: 700;
         text-transform: uppercase;
         letter-spacing: 0.5px;
-        color: #666;
+        color: #595959;
         text-decoration: none;
         transition: color 0.2s;
     }
@@ -197,7 +197,7 @@
 
     .product-category {
         font-size: 10px;
-        color: #999;
+        color: #595959;
         text-transform: uppercase;
         letter-spacing: 0.5px;
         margin-bottom: 4px;
@@ -401,168 +401,38 @@
 <!-- HERO SECTION -->
 <div class="hero-container">
     <div class="hero-content">
-        <div class="hero-label">✓ TENDENCIA AHORA</div>
-        <h1 class="hero-title">LA PRÓXIMA OLA DE AUTENTICIDAD.</h1>
+        <h1 class="hero-title">Encuentra tu próximo par.</h1>
         <p class="hero-description">
-            Accede a las zapatillas, prendas y artículos coleccionables más buscados del mundo. Autenticidad verificada, siempre.
+            Compra zapatillas a otros aficionados o pon a la venta las tuyas. Cada vendedor se revisa antes de poder publicar.
         </p>
         <div class="hero-buttons">
-            <a href="/zapatillas?type=drops" class="btn-shop">COMPRA LANZAMIENTOS</a>
-            <a href="{% if app.user %}/vendedor/solicitar{% else %}{{ path('app_auth_login') }}{% endif %}" class="btn-sell">VENDE AHORA</a>
+            <a href="{{ path('app_zapatillas_list') }}" class="btn-shop">Ver catálogo</a>
+            <a href="{{ path('app_vendedor_solicitar_formulario') }}" class="btn-sell">Quiero vender</a>
         </div>
     </div>
     <div class="hero-image"></div>
 </div>
 
-<!-- LANZAMIENTOS NUEVOS -->
-<div class="section-header">
-    <h2 class="section-title">LANZAMIENTOS NUEVOS</h2>
-    <a href="/zapatillas" class="see-all">VER TODO</a>
-</div>
-<p style="font-size: 13px; color: #666; margin-bottom: 20px;">Los últimos añadidos al mercado.</p>
-
-<div class="product-grid" id="new-releases">
-    <div style="grid-column: 1/-1; text-align: center; padding: 40px; color: #999;">Cargando...</div>
-</div>
-
-<!-- SECCIÓN PROMO -->
-<div class="promo-section">
-    <div class="promo-content">
-        <div class="promo-subtitle">MANUAL DEL VENDEDOR</div>
-        <h2 class="promo-title">MAXIMIZA TUS GANANCIAS EN CADA LANZAMIENTO</h2>
-        <p class="promo-description">Aprende estrategias de expertos para crecer tu negocio de reventa de zapatillas</p>
-        <a href="#" class="btn-promo">LEE LA GUÍA</a>
+{% for seccion in [
+    {orden: 'recientes', titulo: 'Recién llegadas', texto: 'Lo último que han publicado los vendedores.'},
+    {orden: 'vendidas', titulo: 'Más vendidas', texto: 'Ordenadas por unidades vendidas en la tienda.'},
+    {orden: 'ultimas', titulo: 'Últimas unidades', texto: 'Las que tienen menos stock.'},
+] %}
+    <div class="section-header">
+        <h2 class="section-title">{{ seccion.titulo }}</h2>
+        <a href="{{ path('app_zapatillas_list', {orden: seccion.orden}) }}" class="see-all">Ver todo<span class="solo-lector"> en {{ seccion.titulo|lower }}</span></a>
     </div>
-</div>
-
-<!-- MÁS POPULAR -->
-<div class="section-header">
-    <h2 class="section-title">MÁS POPULAR</h2>
-    <a href="/zapatillas?sort=popularity" class="see-all">VER TODO</a>
-</div>
-<p style="font-size: 13px; color: #666; margin-bottom: 20px;">Las transacciones de mayor volumen de las últimas 24 horas.</p>
-
-<div class="product-grid" id="most-popular">
-    <div style="grid-column: 1/-1; text-align: center; padding: 40px; color: #999;">Cargando...</div>
-</div>
-
-<!-- PRÓXIMOS LANZAMIENTOS -->
-<div class="section-header">
-    <h2 class="section-title">PRÓXIMOS LANZAMIENTOS</h2>
-    <a href="/zapatillas?sort=upcoming" class="see-all">CALENDARIO</a>
-</div>
-<p style="font-size: 13px; color: #666; margin-bottom: 20px;">Pon la alarma. Estos no durarán.</p>
-
-<div class="product-grid" id="upcoming-drops" style="grid-template-columns: repeat(3, 1fr);">
-    <div style="grid-column: 1/-1; text-align: center; padding: 40px; color: #999;">Cargando...</div>
-</div>
+    <p style="font-size: 13px; color: #595959; margin-bottom: 20px;">{{ seccion.texto }}</p>
+    <div class="product-grid" data-orden="{{ seccion.orden }}">Cargando…</div>
+{% endfor %}
 
 <script>
-    // Función para obtener URL de imagen basada en marca y modelo
-    function getImageUrl(brand, model) {
-        const brandLower = (brand || '').toLowerCase();
-        const modelLower = (model || '').toLowerCase();
-        
-        const images = {
-            'jordan': 'https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=500&h=500&fit=crop',
-            'nike': 'https://images.unsplash.com/photo-1460353581641-694ee11ff7f5?w=500&h=500&fit=crop',
-            'adidas': 'https://images.unsplash.com/photo-1556821552-5d6deb0c1819?w=500&h=500&fit=crop',
-            'new balance': 'https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=500&h=500&fit=crop',
-            'puma': 'https://images.unsplash.com/photo-1460353581641-694ee11ff7f5?w=500&h=500&fit=crop',
-            'vans': 'https://images.unsplash.com/photo-1576209262819-45e6c88955ba?w=500&h=500&fit=crop',
-            'converse': 'https://images.unsplash.com/photo-1576209262819-45e6c88955ba?w=500&h=500&fit=crop',
-            'asics': 'https://images.unsplash.com/photo-1556821552-5d6deb0c1819?w=500&h=500&fit=crop',
-            'hoka': 'https://images.unsplash.com/photo-1460353581641-694ee11ff7f5?w=500&h=500&fit=crop',
-            'balenciaga': 'https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=500&h=500&fit=crop',
-            'louis vuitton': 'https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=500&h=500&fit=crop',
-        };
-        
-        for (let key in images) {
-            if (brandLower.includes(key) || modelLower.includes(key)) {
-                return images[key];
-            }
-        }
-        
-        return 'https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=500&h=500&fit=crop';
-    }
-
-    // Función para crear tarjeta de producto
-    function createProductCard(shoe, showDate = false) {
-        const card = document.createElement('a');
-        card.href = `/zapatillas/${shoe.id}`;
-        card.className = 'product-card';
-        
-        // Usar imagen real si existe, sino usar imagen por defecto
-        const imageUrl = shoe.imagen || getImageUrl(shoe.marca, shoe.modelo);
-        const badge = shoe.is_new ? '<div class="product-badge">VERIFIED</div>' : '';
-        const dateSection = showDate ? `<div class="product-category">OCT 24, 2024</div>` : '';
-        
-        card.innerHTML = `
-            ${badge}
-            <div class="product-image"><img src="${imageUrl}" alt="${shoe.modelo}" style="width:100%; height:100%; object-fit:cover;"></div>
-            <div class="product-info">
-                ${dateSection}
-                <div class="product-category">${shoe.marca || 'NIKE'}</div>
-                <div class="product-name">${shoe.modelo || 'Sneaker'}</div>
-                <div class="product-price-container">
-                    <div class="product-price">$${shoe.precio || '0'}</div>
-                    <div class="product-change ${Math.random() > 0.5 ? '' : 'down'}">+12.4%</div>
-                </div>
-            </div>
-            <button class="product-buy">BUY</button>
-        `;
-        return card;
-    }
-
-    // Cargar NEW RELEASES
-    fetch('/api/zapatillas')
-        .then(res => res.json())
-        .then(data => {
-            const grid = document.getElementById('new-releases');
-            grid.innerHTML = '';
-            
-            if (data.zapatillas && data.zapatillas.length > 0) {
-                // Mostrar solo las primeras 4
-                data.zapatillas.slice(0, 4).forEach(shoe => {
-                    grid.appendChild(createProductCard(shoe));
-                });
-            } else {
-                grid.innerHTML = '<div style="grid-column: 1/-1; text-align: center; padding: 40px; color: #999;">No hay zapatillas disponibles</div>';
-            }
+document.querySelectorAll('[data-orden]').forEach((rejilla) => {
+    Tienda.api(`/api/zapatillas?limit=4&orden=${rejilla.dataset.orden}`)
+        .then(({ zapatillas }) => {
+            rejilla.innerHTML = zapatillas.map(Tienda.tarjeta).join('') || '<p>Todavía no hay zapatillas.</p>';
         })
-        .catch(err => console.error('Error loading new releases:', err));
-
-    // Cargar MOST POPULAR
-    fetch('/api/zapatillas')
-        .then(res => res.json())
-        .then(data => {
-            const grid = document.getElementById('most-popular');
-            grid.innerHTML = '';
-            
-            if (data.zapatillas && data.zapatillas.length > 0) {
-                // Mostrar diferentes 4
-                data.zapatillas.slice(0, 4).forEach(shoe => {
-                    grid.appendChild(createProductCard(shoe));
-                });
-            }
-        })
-        .catch(err => console.error('Error loading popular:', err));
-
-    // Cargar UPCOMING DROPS
-    fetch('/api/zapatillas')
-        .then(res => res.json())
-        .then(data => {
-            const grid = document.getElementById('upcoming-drops');
-            grid.innerHTML = '';
-            
-            if (data.zapatillas && data.zapatillas.length > 0) {
-                // Mostrar solo las primeras 3
-                data.zapatillas.slice(0, 3).forEach(shoe => {
-                    grid.appendChild(createProductCard(shoe, true));
-                });
-            }
-        })
-        .catch(err => console.error('Error loading upcoming:', err));
+        .catch((error) => { rejilla.textContent = error.message; });
+});
 </script>
-
 {% endblock %}

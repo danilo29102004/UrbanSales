@@ -3,72 +3,72 @@
 namespace App\Security;
 
 use App\Entity\Usuario;
+use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
-use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\Component\Security\Core\Authentication\Token\TokenInterface;
 use Symfony\Component\Security\Core\Exception\AuthenticationException;
-use Symfony\Component\Security\Http\Authenticator\AbstractAuthenticator;
+use Symfony\Component\Security\Http\Authenticator\AbstractLoginFormAuthenticator;
 use Symfony\Component\Security\Http\Authenticator\Passport\Badge\CsrfTokenBadge;
+use Symfony\Component\Security\Http\Authenticator\Passport\Badge\RememberMeBadge;
 use Symfony\Component\Security\Http\Authenticator\Passport\Badge\UserBadge;
 use Symfony\Component\Security\Http\Authenticator\Passport\Credentials\PasswordCredentials;
 use Symfony\Component\Security\Http\Authenticator\Passport\Passport;
-use Doctrine\ORM\EntityManagerInterface;
+use Symfony\Component\Security\Http\Util\TargetPathTrait;
 
-class LoginAuthenticator extends AbstractAuthenticator
+/**
+ * Inicio de sesión con correo y contraseña. Hereda de Symfony lo común (guardar el error y el último correo).
+ *
+ * Aquí solo se RECOGEN los datos. Que el usuario exista, que la contraseña coincida, que el token CSRF valga
+ * y que no haya demasiados intentos lo comprueba Symfony. Si el correo no existe, el mensaje es el mismo
+ * que con la contraseña mal: así no se puede averiguar quién tiene cuenta.
+ */
+class LoginAuthenticator extends AbstractLoginFormAuthenticator
 {
-    public function __construct(
-        private UrlGeneratorInterface $urlGenerator,
-        private EntityManagerInterface $entityManager,
-        private UserPasswordHasherInterface $passwordHasher
-    ) {}
+    use TargetPathTrait;
 
-    public function supports(Request $request): bool
+    public function __construct(private UrlGeneratorInterface $urlGenerator)
     {
-        return $request->getPathInfo() === '/auth/login' && $request->isMethod('POST');
     }
 
     public function authenticate(Request $request): Passport
     {
-        $email = $request->request->get('email', '');
-        $password = $request->request->get('password', '');
-
-        if (!$email || !$password) {
-            throw new AuthenticationException('Email y contraseña requeridos');
+        $datos = $request->request;
+        $email = Usuario::normalizarEmail($datos->getString('email'));
+        if ($email === '') {
+            throw new AuthenticationException();
         }
+        $request->getSession()->set('_security.last_username', $email);
 
         return new Passport(
-            new UserBadge($email, function($userIdentifier) {
-                $usuario = $this->entityManager->getRepository(Usuario::class)->findOneBy(['email' => $userIdentifier]);
-                if (!$usuario) {
-                    throw new AuthenticationException('Usuario no encontrado');
-                }
-                return $usuario;
-            }),
-            new PasswordCredentials($password)
-            // Temporarily disabled CSRF validation for testing
-            // [
-            //     new CsrfTokenBadge('authenticate', '_csrf_token'),
-            // ]
+            new UserBadge($email),
+            new PasswordCredentials($datos->getString('password')),
+            [
+                new CsrfTokenBadge('authenticate', $datos->getString('_csrf_token')),
+                new RememberMeBadge(),
+            ],
         );
     }
 
     public function onAuthenticationSuccess(Request $request, TokenInterface $token, string $firewallName): ?Response
     {
-        return new RedirectResponse($this->urlGenerator->generate('app_mi_perfil'));
+        // Vuelve a la página que pedía iniciar sesión (por ejemplo, el pago); si no había ninguna, al perfil.
+        return new RedirectResponse($this->getTargetPath($request->getSession(), $firewallName)
+            ?? $this->urlGenerator->generate('app_mi_perfil'));
     }
 
-    public function onAuthenticationFailure(Request $request, AuthenticationException $exception): ?Response
+    // Se llama cuando alguien sin sesión pide algo protegido.
+    public function start(Request $request, ?AuthenticationException $authException = null): Response
     {
-        // Guardar el email en la sesión
-        $email = $request->request->get('email', '');
-        $request->getSession()->set('_security.last_username', $email);
+        return $request->attributes->get('_format') === 'json'
+            ? new JsonResponse(['error' => 'Inicia sesión para continuar.'], 401)
+            : parent::start($request, $authException);
+    }
 
-        // Guardar el error en la sesión
-        $request->getSession()->set('_security.auth_error', $exception);
-
-        return new RedirectResponse($this->urlGenerator->generate('app_auth_login'));
+    protected function getLoginUrl(Request $request): string
+    {
+        return $this->urlGenerator->generate('app_auth_login');
     }
 }

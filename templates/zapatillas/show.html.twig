@@ -1,6 +1,6 @@
 {% extends "base.html.twig" %}
 
-{% block title %}Product Detail - UrbanSole{% endblock %}
+{% block title %}Product Detail - Urban Sole{% endblock %}
 
 {% block body %}
 <style>
@@ -74,7 +74,7 @@
         font-weight: 700;
         text-transform: uppercase;
         letter-spacing: 1px;
-        color: #999;
+        color: #595959;
         margin-bottom: 8px;
     }
 
@@ -112,7 +112,7 @@
         font-weight: 700;
         text-transform: uppercase;
         letter-spacing: 0.5px;
-        color: #999;
+        color: #595959;
         margin-bottom: 12px;
     }
 
@@ -225,7 +225,7 @@
     .description {
         font-size: 13px;
         line-height: 1.6;
-        color: #666;
+        color: #595959;
         margin-bottom: 30px;
     }
 
@@ -266,7 +266,7 @@
 
     .guarantee-desc {
         font-size: 11px;
-        color: #666;
+        color: #595959;
     }
 
     /* PEOPLE ALSO VIEWED */
@@ -320,7 +320,7 @@
 
     .related-brand {
         font-size: 10px;
-        color: #999;
+        color: #595959;
         text-transform: uppercase;
         letter-spacing: 0.5px;
         margin-bottom: 4px;
@@ -361,204 +361,71 @@
             grid-template-columns: 1fr;
         }
     }
+
+    .gallery-main { width: 100%; aspect-ratio: 1; object-fit: cover; background: #f5f5f5; grid-column: 1/-1; }
+    .gallery-thumb { padding: 0; border: 3px solid transparent; background: #f5f5f5; cursor: pointer; }
+    .gallery-thumb[aria-pressed="true"] { border-color: #000; }
+    .gallery-thumb img { width: 100%; height: 160px; object-fit: cover; display: block; }
+    .product-datos { display: grid; grid-template-columns: auto 1fr; gap: 8px 24px; margin: 24px 0; font-size: 14px; }
+    .product-datos dt { font-weight: 700; }
+    .product-actions { grid-template-columns: 1fr; }
+    .btn-buy:disabled { background: #ececec; color: #595959; cursor: not-allowed; }
 </style>
 
-<div class="product-detail-wrapper">
-    <div class="product-detail-container" id="productDetail">
-        <div style="text-align: center; padding: 40px; color: #999;">Loading product...</div>
-    </div>
-</div>
+{% set fotos = zapatilla.imagenes|map(i => i.ruta) %}
+{% if fotos is empty and zapatilla.imagen %}{% set fotos = [zapatilla.imagen] %}{% endif %}
 
-<!-- PEOPLE ALSO VIEWED -->
 <div class="product-detail-wrapper">
-    <div class="related-section">
-        <h2 class="section-title">PEOPLE ALSO VIEWED</h2>
-        <div class="related-grid" id="relatedProducts">
-            <div style="grid-column: 1/-1; text-align: center; padding: 40px; color: #999;">Loading related products...</div>
+    {# La ficha la pinta el servidor: Twig escapa los textos solo y se ve aunque falle el JavaScript. #}
+    <div class="product-detail-container" id="productDetail">
+        <div class="product-gallery">
+            <img class="gallery-main" id="fotoGrande" {% if fotos %}src="{{ fotos|first }}"{% endif %} data-marca="{{ zapatilla.marca }}" alt="{{ zapatilla.marca }} {{ zapatilla.modelo }}">
+            {% if fotos|length > 1 %}
+                {% for foto in fotos %}
+                    <button type="button" class="gallery-thumb" data-foto="{{ foto }}" aria-pressed="{{ loop.first ? 'true' : 'false' }}" aria-label="Ver foto {{ loop.index }}"><img src="{{ foto }}" alt=""></button>
+                {% endfor %}
+            {% endif %}
         </div>
+
+        <div class="product-info">
+            <div class="product-brand">{{ zapatilla.marca }}</div>
+            <h1 class="product-title">{{ zapatilla.modelo }}</h1>
+            <div class="product-price">{{ zapatilla.precio|euros }}</div>
+
+            <dl class="product-datos">
+                <dt>Talla</dt><dd>{{ (zapatilla.talla + 0)|replace({'.': ','}) }} US</dd>
+                <dt>Categoría</dt><dd>{{ zapatilla.categoria.nombre }}</dd>
+                {% if zapatilla.vendedor %}<dt>Vendedor</dt><dd>{{ zapatilla.vendedor.nombre }}</dd>{% endif %}
+                <dt>Disponibles</dt><dd>{{ zapatilla.stock > 0 ? zapatilla.stock : 'Agotada' }}</dd>
+            </dl>
+
+            <div class="product-actions">
+                <button type="button" class="btn-buy" data-agregar="{{ zapatilla.id }}" {{ zapatilla.stock < 1 ? 'disabled' }}>{{ zapatilla.stock > 0 ? 'Añadir al carrito' : 'Agotada' }}</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="related-section">
+        <h2 class="section-title">Más zapatillas</h2>
+        <div class="related-grid" id="relatedProducts"></div>
     </div>
 </div>
 
 <script>
-    // Get product ID from URL
-    const productId = window.location.pathname.split('/').pop();
+{
+    const grande = document.getElementById('fotoGrande');
+    if (!grande.getAttribute('src')) grande.src = Tienda.imagen({ marca: grande.dataset.marca });
 
-    async function loadProduct() {
-        try {
-            const response = await fetch(`/api/zapatillas/${productId}`);
-            const data = await response.json();
+    const miniaturas = document.querySelectorAll('.gallery-thumb');
+    miniaturas.forEach((boton) => boton.addEventListener('click', () => {
+        grande.src = boton.dataset.foto;
+        miniaturas.forEach((b) => b.setAttribute('aria-pressed', String(b === boton)));
+    }));
 
-            if (data.error) {
-                document.getElementById('productDetail').innerHTML = `<div style="grid-column: 1/-1; text-align: center; padding: 60px; color: #999;">Product not found</div>`;
-                return;
-            }
-
-            const product = data.zapatilla;
-            const selectedSize = '9';
-
-            // Generar galerías basadas en las imágenes disponibles
-            const imagenes = product.imagenes && product.imagenes.length > 0 ? product.imagenes : [product.imagen];
-            const galeriaHTML = imagenes.map((img, index) => `
-                <div class="gallery-image ${index === 0 ? 'active' : ''}" onclick="selectImage(this)" style="background-image: url('${img || 'https://via.placeholder.com/700x700'}')"></div>
-            `).join('');
-
-            const html = `
-                <div class="product-gallery">
-                    ${galeriaHTML}
-                </div>
-
-                <div class="product-info">
-                    <div class="product-badge">✓ VERIFIED AUTHENTIC</div>
-                    <div class="product-brand">${product.marca || 'NIKE'}</div>
-                    <h1 class="product-title">${product.modelo || 'SNEAKER'}<br>'VOLT'</h1>
-                    
-                    <div class="product-price">$${product.precio || '0'}</div>
-                    <div class="product-price-change">+12.4%</div>
-
-                    <div class="price-history">
-                        <div class="price-history-title">PRICE HISTORY (30D)</div>
-                        <div class="price-history-bars">
-                            <div class="price-bar"></div>
-                            <div class="price-bar"></div>
-                            <div class="price-bar"></div>
-                            <div class="price-bar"></div>
-                            <div class="price-bar last-sale"></div>
-                        </div>
-                    </div>
-
-                    <div class="size-selector">
-                        <div class="size-title">
-                            SELECT SIZE (US MEN)
-                            <span class="size-title-right"><a href="#" style="color: #000; text-decoration: underline;">SIZE GUIDE</a></span>
-                        </div>
-                        <div class="size-grid">
-                            <button class="size-btn" onclick="selectSize(this, 7)">7</button>
-                            <button class="size-btn" onclick="selectSize(this, 8)">8</button>
-                            <button class="size-btn" onclick="selectSize(this, 8.5)">8.5</button>
-                            <button class="size-btn" onclick="selectSize(this, 9)" style="background: #000; color: white; border-color: #000;">9</button>
-                            <button class="size-btn" onclick="selectSize(this, 9.5)">9.5</button>
-                            <button class="size-btn" onclick="selectSize(this, 10)">10</button>
-                            <button class="size-btn" onclick="selectSize(this, 11)">11</button>
-                            <button class="size-btn" onclick="selectSize(this, 12)">12</button>
-                        </div>
-                    </div>
-
-                    <div class="product-actions">
-                        <button class="btn-buy" onclick="agregarAlCarrito(${product.id})">BUY NOW</button>
-                    </div>
-
-                    <div class="description">
-                        <div class="description-title">DESCRIPTION</div>
-                        <p>The Nike x Off-White Air Force 1 'Volt' features a vibrant neon upper with signature Helvetica typography, exposed foam, and the iconic zip-tie accessory. A grail for any serious urban collector.</p>
-                    </div>
-
-                    <div>
-                        <div class="guarantee-item">
-                            <div class="guarantee-icon">🟢</div>
-                            <div class="guarantee-text">
-                                <div class="guarantee-title">Urban Sole Authenticity Guarantee</div>
-                                <div class="guarantee-desc">Every item is physically inspected by our experts before shipping</div>
-                            </div>
-                        </div>
-
-                        <div class="guarantee-item">
-                            <div class="guarantee-icon">🚚</div>
-                            <div class="guarantee-text">
-                                <div class="guarantee-title">Express Global Shipping</div>
-                                <div class="guarantee-desc">Estimated delivery: 3-5 business days. Single item London, UK.</div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            `;
-
-            document.getElementById('productDetail').innerHTML = html;
-            loadRelatedProducts();
-        } catch (error) {
-            console.error('Error:', error);
-            document.getElementById('productDetail').innerHTML = `<div style="grid-column: 1/-1; text-align: center; padding: 60px; color: #999;">Error loading product</div>`;
-        }
-    }
-
-    async function loadRelatedProducts() {
-        try {
-            const response = await fetch('/api/zapatillas?limit=4');
-            const data = await response.json();
-
-            if (data.zapatillas && data.zapatillas.length > 0) {
-                const html = data.zapatillas.slice(0, 4).map(product => `
-                    <a href="/zapatillas/${product.id}" class="related-card">
-                        <div class="related-image" style="background-image: url('${product.imagen || 'https://via.placeholder.com/400x400'}'); background-size: cover; background-position: center;"></div>
-                        <div class="related-info">
-                            <div class="related-brand">${product.marca || 'NIKE'}</div>
-                            <div class="related-name">${product.modelo || 'Sneaker'}</div>
-                            <div class="related-price">$${product.precio || '0'}</div>
-                        </div>
-                    </a>
-                `).join('');
-
-                document.getElementById('relatedProducts').innerHTML = html;
-            }
-        } catch (error) {
-            console.error('Error loading related:', error);
-        }
-    }
-
-    function selectImage(el) {
-        document.querySelectorAll('.gallery-image').forEach(img => img.classList.remove('active'));
-        el.classList.add('active');
-    }
-
-    function selectSize(el, size) {
-        document.querySelectorAll('.size-btn').forEach(btn => {
-            btn.classList.remove('selected');
-            btn.style.background = 'white';
-            btn.style.color = '#000';
-            btn.style.borderColor = '#e5e5e5';
-        });
-        el.classList.add('selected');
-        el.style.background = '#000';
-        el.style.color = 'white';
-        el.style.borderColor = '#000';
-    }
-
-    async function agregarAlCarrito(productId) {
-        if (!{{ app.user ? 'true' : 'false' }}) {
-            window.location.href = '{{ path("app_auth_login") }}';
-            return;
-        }
-
-        try {
-            const response = await fetch('/api/carrito/agregar', {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json'
-                },
-                body: JSON.stringify({
-                    zapatilla_id: productId,
-                    cantidad: 1
-                })
-            });
-
-            if (response.ok) {
-                // Update cart counter
-                const carritoRes = await fetch('/api/carrito');
-                const carritoData = await carritoRes.json();
-                document.getElementById('cartCount').textContent = carritoData.cantidad_items || 0;
-                
-                alert('✅ Added to cart!');
-                window.location.href = '/carrito';
-            } else {
-                alert('Error adding to cart');
-            }
-        } catch (error) {
-            console.error('Error:', error);
-            alert('Error adding to cart');
-        }
-    }
-
-    // Load product on page load
-    loadProduct();
+    Tienda.api('/api/zapatillas?limit=5').then(({ zapatillas }) => {
+        document.getElementById('relatedProducts').innerHTML = zapatillas
+            .filter((z) => z.id !== {{ zapatilla.id }}).slice(0, 4).map(Tienda.tarjeta).join('');
+    }).catch(() => {});
+}
 </script>
-
 {% endblock %}

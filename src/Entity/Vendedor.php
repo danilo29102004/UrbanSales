@@ -3,18 +3,9 @@
 namespace App\Entity;
 
 use App\Repository\VendedorRepository;
-use ApiPlatform\Metadata\ApiResource;
-use ApiPlatform\Metadata\Get;
-use ApiPlatform\Metadata\Post;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 
-#[ApiResource(
-    operations: [
-        new Get(security: "is_granted('ROLE_ADMIN')"),
-        new Post(security: "is_granted('ROLE_ADMIN')"),
-    ]
-)]
 #[ORM\Entity(repositoryClass: VendedorRepository::class)]
 class Vendedor
 {

@@ -1,0 +1,37 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Vendedores - Administración{% endblock %}
+
+{% block body %}
+<div style="max-width: 1000px; margin: 40px auto; padding: 0 20px;">
+    {{ include('partes/avisos.html.twig') }}
+    <h1 style="margin-bottom: 24px;">Solicitudes de vendedor</h1>
+
+    {% for vendedor in pendientes %}
+        <section style="background: #fff; padding: 20px; margin-bottom: 16px; border: 1px solid #ddd;">
+            <h2 style="font-size: 18px;">{{ vendedor.usuario.nombre }}</h2>
+            <p style="margin: 8px 0 16px;">{{ vendedor.usuario.email }} · DNI/NIE {{ vendedor.dni }} · Solicitado el {{ vendedor.fechaSolicitud|date('d/m/Y') }}</p>
+            <a href="{{ path('app_admin_vendedor_documento', {id: vendedor.id}) }}" data-turbo="false">Descargar documento</a>
+            <div style="display: flex; gap: 12px; margin-top: 16px;">
+                {% for accion, estilo in {aprobar: 'background: #155724; color: #fff;', rechazar: 'background: #fff; color: #b3261e;'} %}
+                    <form method="post" action="{{ path('app_admin_vendedor_resolver', {id: vendedor.id, accion: accion}) }}">
+                        <input type="hidden" name="_csrf_token" value="{{ csrf_token('submit') }}">
+                        <button type="submit" style="padding: 12px 20px; border: 1px solid; font-weight: 700; cursor: pointer; {{ estilo }}">{{ accion|capitalize }}</button>
+                    </form>
+                {% endfor %}
+            </div>
+        </section>
+    {% else %}
+        <p>No hay solicitudes pendientes.</p>
+    {% endfor %}
+
+    <h2 style="margin: 40px 0 16px;">Vendedores aprobados</h2>
+    <ul style="padding-left: 20px;">
+        {% for vendedor in aprobados %}
+            <li>{{ vendedor.usuario.nombre }} ({{ vendedor.usuario.email }}){% if vendedor.fechaAprobacion %}, desde el {{ vendedor.fechaAprobacion|date('d/m/Y') }}{% endif %}</li>
+        {% else %}
+            <li>Ninguno todavía.</li>
+        {% endfor %}
+    </ul>
+</div>
+{% endblock %}

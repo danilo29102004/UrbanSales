@@ -1,46 +1,36 @@
 {% extends "base.html.twig" %}
 
-{% block title %}Subir Nueva Zapatilla - UrbanSole{% endblock %}
+{% block title %}Subir Nueva Zapatilla - Urban Sole{% endblock %}
 
 {% block body %}
 <div class="container" style="max-width: 700px; margin: 40px auto; padding: 0 20px;">
     <h1 style="font-size: 2.5rem; font-weight: 700; margin-bottom: 30px;">Subir Nueva Zapatilla</h1>
 
-    {% if app.flashes %}
-        {% for type, messages in app.flashes %}
-            {% for message in messages %}
-                {% set bgColor = (type == 'success') ? '#d4edda' : ((type == 'error') ? '#f8d7da' : '#d1ecf1') %}
-                {% set textColor = (type == 'success') ? '#155724' : ((type == 'error') ? '#721c24' : '#0c5460') %}
-                <div style="padding: 15px; margin-bottom: 20px; border-radius: 4px; background: {{ bgColor }}; color: {{ textColor }};">
-                    {{ message }}
-                </div>
-            {% endfor %}
-        {% endfor %}
-    {% endif %}
+    {{ include('partes/avisos.html.twig') }}
 
     <form method="POST" enctype="multipart/form-data" style="background: #fff; padding: 30px; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.1);">
-        
+        <input type="hidden" name="_csrf_token" value="{{ csrf_token('submit') }}">        
         <!-- Modelo -->
         <div style="margin-bottom: 24px;">
             <label for="modelo" style="display: block; margin-bottom: 8px; font-weight: 600;">Modelo</label>
-            <input type="text" id="modelo" name="modelo" placeholder="Ej: Jordan 1 Retro High" required style="width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 4px; font-size: 1rem;">
+            <input type="text" id="modelo" name="modelo" value="{{ datos.modelo ?? '' }}" placeholder="Ej: Jordan 1 Retro High" required style="width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 4px; font-size: 1rem;">
         </div>
 
         <!-- Marca -->
         <div style="margin-bottom: 24px;">
             <label for="marca" style="display: block; margin-bottom: 8px; font-weight: 600;">Marca</label>
-            <input type="text" id="marca" name="marca" placeholder="Ej: Air Jordan" required style="width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 4px; font-size: 1rem;">
+            <input type="text" id="marca" name="marca" value="{{ datos.marca ?? '' }}" placeholder="Ej: Air Jordan" required style="width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 4px; font-size: 1rem;">
         </div>
 
         <!-- Talla y Precio -->
         <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 24px;">
             <div>
                 <label for="talla" style="display: block; margin-bottom: 8px; font-weight: 600;">Talla</label>
-                <input type="number" id="talla" name="talla" placeholder="Ej: 10" step="0.5" min="0" required style="width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 4px; font-size: 1rem;">
+                <input type="number" id="talla" name="talla" value="{{ datos.talla ?? '' }}" placeholder="Ej: 10" step="0.5" min="0" required style="width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 4px; font-size: 1rem;">
             </div>
             <div>
                 <label for="precio" style="display: block; margin-bottom: 8px; font-weight: 600;">Precio (€)</label>
-                <input type="number" id="precio" name="precio" placeholder="Ej: 150.00" step="0.01" min="0" required style="width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 4px; font-size: 1rem;">
+                <input type="number" id="precio" name="precio" value="{{ datos.precio ?? '' }}" placeholder="Ej: 150.00" step="0.01" min="0" required style="width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 4px; font-size: 1rem;">
             </div>
         </div>
 
@@ -48,14 +38,14 @@
         <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 24px;">
             <div>
                 <label for="stock" style="display: block; margin-bottom: 8px; font-weight: 600;">Stock</label>
-                <input type="number" id="stock" name="stock" placeholder="Ej: 10" min="0" required style="width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 4px; font-size: 1rem;">
+                <input type="number" id="stock" name="stock" value="{{ datos.stock ?? '' }}" placeholder="Ej: 10" min="0" required style="width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 4px; font-size: 1rem;">
             </div>
             <div>
                 <label for="categoria_id" style="display: block; margin-bottom: 8px; font-weight: 600;">Categoría</label>
                 <select id="categoria_id" name="categoria_id" required style="width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 4px; font-size: 1rem;">
                     <option value="">Selecciona una categoría</option>
                     {% for categoria in categorias %}
-                        <option value="{{ categoria.id }}">{{ categoria.nombre }}</option>
+                        <option value="{{ categoria.id }}" {{ (datos.categoriaId ?? '') == categoria.id ? 'selected' }}>{{ categoria.nombre }}</option>
                     {% endfor %}
                 </select>
             </div>
@@ -63,19 +53,19 @@
 
         <!-- Imágenes -->
         <div style="margin-bottom: 24px;">
-            <label for="imagenes" style="display: block; margin-bottom: 8px; font-weight: 600;">Fotos de la Zapatilla (Mínimo 3 imágenes)</label>
-            <p style="color: #666; font-size: 0.9rem; margin-bottom: 12px;">Puedes subir imágenes de una en una. Después de crear la zapatilla, podrás agregar más fotos hasta completar el mínimo de 3.</p>
+            <label for="imagenes" style="display: block; margin-bottom: 8px; font-weight: 600;">Foto principal</label>
+            <p style="color: #595959; font-size: 0.9rem; margin-bottom: 12px;">En el paso siguiente podrás añadir más fotos.</p>
             <div style="border: 2px dashed #ddd; border-radius: 8px; padding: 24px; text-align: center; cursor: pointer; transition: border-color 0.3s;" id="dropZone">
-                <svg style="width: 48px; height: 48px; margin: 0 auto 12px; color: #999;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <svg style="width: 48px; height: 48px; margin: 0 auto 12px; color: #595959;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
                 </svg>
-                <p style="color: #666; margin-bottom: 8px;">Arrastra tu imagen aquí o haz clic</p>
-                <p style="color: #999; font-size: 0.9rem;">JPG, PNG, GIF o WebP (máximo 5MB)</p>
+                <p style="color: #595959; margin-bottom: 8px;">Arrastra tu imagen aquí o haz clic</p>
+                <p style="color: #595959; font-size: 0.9rem;">JPG, PNG, GIF o WebP (máximo 5MB)</p>
                 <input type="file" id="imagenes" name="imagenes[]" accept="image/*" style="display: none;">
             </div>
             <div id="fileList" style="margin-top: 12px; display: none;">
                 <p style="font-weight: 600; margin-bottom: 8px;">Primera imagen seleccionada:</p>
-                <p id="fileName" style="color: #666; font-size: 0.9rem;"></p>
+                <p id="fileName" style="color: #595959; font-size: 0.9rem;"></p>
             </div>
         </div>
 
@@ -88,6 +78,7 @@
 </div>
 
 <script>
+{
     const dropZone = document.getElementById('dropZone');
     const fileInput = document.getElementById('imagenes');
     const fileList = document.getElementById('fileList');
@@ -147,5 +138,6 @@
             return false;
         }
     });
+}
 </script>
 {% endblock %}

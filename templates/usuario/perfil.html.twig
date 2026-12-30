@@ -1,6 +1,6 @@
 {% extends "base.html.twig" %}
 
-{% block title %}Mi Perfil - UrbanSole{% endblock %}
+{% block title %}Mi Perfil - Urban Sole{% endblock %}
 
 {% block body %}
 <style>
@@ -121,7 +121,7 @@
         background: #f5f5f5;
         border-radius: 4px;
         border: 1px solid #ddd;
-        color: #666;
+        color: #595959;
     }
 
     .alert {
@@ -189,16 +189,7 @@
 <div class="perfil-container">
     <h1 style="font-size: 2.5rem; font-weight: 700;">Mi Perfil</h1>
 
-    {% if app.flashes %}
-        {% for type, messages in app.flashes %}
-            {% for message in messages %}
-                {% set alertClass = (type == 'success') ? 'alert-success' : ((type == 'error') ? 'alert-danger' : 'alert-warning') %}
-                <div class="alert {{ alertClass }}">
-                    {{ message }}
-                </div>
-            {% endfor %}
-        {% endfor %}
-    {% endif %}
+    {{ include('partes/avisos.html.twig') }}
 
     <div class="perfil-grid">
         <!-- SIDEBAR -->
@@ -210,12 +201,12 @@
                 <h3 style="margin: 0; font-weight: 700;">
                     {{ usuario.nombre }}
                 </h3>
-                <p style="margin: 5px 0 0 0; color: #999; font-size: 0.9rem;">
+                <p style="margin: 5px 0 0 0; color: #595959; font-size: 0.9rem;">
                     {{ usuario.email }}
                 </p>
                 {% if vendedor %}
                     <div style="margin-top: 10px; padding: 8px 12px; background: #28a745; color: #fff; border-radius: 4px; font-size: 0.85rem; font-weight: 600;">
-                        ✓ Vendedor {{ vendedor.estado }}
+                        Vendedor: {{ vendedor.estado|lower }}
                     </div>
                 {% endif %}
             </div>
@@ -223,7 +214,8 @@
             <ul class="perfil-menu">
                 <li><a href="{{ path('app_mi_perfil') }}" class="active">📋 Mi Perfil</a></li>
                 <li><a href="{{ path('app_mi_perfil_editar') }}">✏️ Editar Perfil</a></li>
-                {% if vendedor %}
+                <li><a href="{{ path('app_pedidos') }}">📦 Mis pedidos</a></li>
+                {% if usuario.esVendedorAprobado %}
                     <li><a href="{{ path('app_vendedor_zapatillas_listar') }}">👟 Mis Zapatillas</a></li>
                 {% endif %}
                 <li><a href="{{ path('app_auth_logout') }}">🚪 Cerrar Sesión</a></li>
@@ -276,12 +268,12 @@
                     <div class="perfil-field">
                         <div class="perfil-item">
                             <label>Fecha de Solicitud</label>
-                            <p>{{ vendedor.fechaSolicitud|date('d/m/Y H:i') }}</p>
+                            <p>{{ vendedor.fechaSolicitud|date('d/m/Y') }}</p>
                         </div>
                         {% if vendedor.fechaAprobacion %}
                             <div class="perfil-item">
                                 <label>Fecha de Aprobación</label>
-                                <p>{{ vendedor.fechaAprobacion|date('d/m/Y H:i') }}</p>
+                                <p>{{ vendedor.fechaAprobacion|date('d/m/Y') }}</p>
                             </div>
                         {% endif %}
                     </div>
@@ -293,11 +285,11 @@
                         </div>
                     {% elseif vendedor.estado == 'PENDIENTE' %}
                         <div class="alert alert-warning" style="margin-top: 20px;">
-                            Tu solicitud está siendo revisada. Te notificaremos cuando sea aprobada.
+                            Tu solicitud está pendiente. Cuando se apruebe, aquí podrás subir zapatillas.
                         </div>
                     {% else %}
                         <div class="alert alert-danger" style="margin-top: 20px;">
-                            Tu solicitud fue rechazada. Contacta con soporte para más información.
+                            Tu solicitud fue rechazada.
                         </div>
                     {% endif %}
                 </div>
@@ -305,7 +297,7 @@
                 <div class="perfil-section">
                     <h3>Conviértete en Vendedor</h3>
 
-                    <p style="margin-bottom: 20px; color: #666;">
+                    <p style="margin-bottom: 20px; color: #595959;">
                         ¿Quieres vender tus zapatillas? Solicita acceso como vendedor y comienza a ganar dinero.
                     </p>
 

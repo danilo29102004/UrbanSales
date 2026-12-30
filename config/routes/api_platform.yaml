@@ -1,4 +1,7 @@
+# API Platform vive en /api/v1 y nuestros controladores en /api.
+# Antes compartían /api/zapatillas: ganaba API Platform, que responde con otro formato
+# («member» en vez de «zapatillas»), y por eso el catálogo salía vacío.
 api_platform:
     resource: .
     type: api_platform
-    prefix: /api
+    prefix: /api/v1

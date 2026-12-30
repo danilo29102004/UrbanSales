@@ -6,22 +6,17 @@ use App\Repository\ZapatillaRepository;
 use ApiPlatform\Metadata\ApiResource;
 use ApiPlatform\Metadata\Get;
 use ApiPlatform\Metadata\GetCollection;
-use ApiPlatform\Metadata\Post;
-use ApiPlatform\Metadata\Put;
-use ApiPlatform\Metadata\Delete;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
+use Symfony\Component\Serializer\Attribute\Groups;
 
+// API pública de solo lectura (/api/v1). Solo salen los campos con el grupo «catalogo»;
+// todo lo que escribe datos pasa por los controladores, que comprueban permisos.
 #[ApiResource(
-    operations: [
-        new GetCollection(),
-        new Get(),
-        new Post(security: "is_granted('ROLE_SELLER')"),
-        new Put(security: "is_granted('ROLE_SELLER')"),
-        new Delete(security: "is_granted('ROLE_SELLER')"),
-    ]
+    operations: [new GetCollection(), new Get()],
+    normalizationContext: ['groups' => ['catalogo']],
 )]
 #[ORM\Entity(repositoryClass: ZapatillaRepository::class)]
 class Zapatilla
@@ -29,31 +24,39 @@ class Zapatilla
     #[ORM\Id]
     #[ORM\GeneratedValue]
     #[ORM\Column]
+    #[Groups(['catalogo'])]
     private ?int $id = null;
 
     #[ORM\Column(length: 255)]
+    #[Groups(['catalogo'])]
     private ?string $modelo = null;
 
     #[ORM\Column(length: 255)]
+    #[Groups(['catalogo'])]
     private ?string $marca = null;
 
     #[ORM\Column(type: Types::DECIMAL, precision: 10, scale: 1)]
+    #[Groups(['catalogo'])]
     private ?string $talla = null;
 
     #[ORM\Column(type: Types::DECIMAL, precision: 10, scale: 2)]
+    #[Groups(['catalogo'])]
     private ?string $precio = null;
 
     #[ORM\Column]
+    #[Groups(['catalogo'])]
     private ?int $stock = null;
 
     #[ORM\ManyToOne(inversedBy: 'zapatillas')]
     #[ORM\JoinColumn(nullable: false)]
+    #[Groups(['catalogo'])]
     private ?Categoria $categoria = null;
 
     #[ORM\ManyToOne(inversedBy: 'zapatillas')]
     private ?Usuario $vendedor = null;
 
     #[ORM\Column(length: 255, nullable: true)]
+    #[Groups(['catalogo'])]
     private ?string $imagen = null;
 
     /**

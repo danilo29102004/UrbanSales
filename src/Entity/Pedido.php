@@ -3,22 +3,11 @@
 namespace App\Entity;
 
 use App\Repository\PedidoRepository;
-use ApiPlatform\Metadata\ApiResource;
-use ApiPlatform\Metadata\Get;
-use ApiPlatform\Metadata\GetCollection;
-use ApiPlatform\Metadata\Post;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 
-#[ApiResource(
-    operations: [
-        new GetCollection(security: "is_granted('ROLE_USER')"),
-        new Get(security: "is_granted('ROLE_USER')"),
-        new Post(security: "is_granted('ROLE_USER')"),
-    ]
-)]
 #[ORM\Entity(repositoryClass: PedidoRepository::class)]
 class Pedido
 {
@@ -32,6 +21,12 @@ class Pedido
 
     #[ORM\Column(type: Types::DECIMAL, precision: 10, scale: 2)]
     private ?string $total = null;
+
+    #[ORM\Column(type: Types::DECIMAL, precision: 10, scale: 2, options: ['default' => '0.00'])]
+    private string $gastosGestion = '0.00';
+
+    #[ORM\Column(type: Types::DECIMAL, precision: 10, scale: 2, options: ['default' => '0.00'])]
+    private string $gastosEnvio = '0.00';
 
     #[ORM\Column(length: 255)]
     private ?string $metodoDePago = null;
@@ -78,6 +73,30 @@ class Pedido
     public function setTotal(string $total): static
     {
         $this->total = $total;
+
+        return $this;
+    }
+
+    public function getGastosGestion(): string
+    {
+        return $this->gastosGestion;
+    }
+
+    public function setGastosGestion(string $gastosGestion): static
+    {
+        $this->gastosGestion = $gastosGestion;
+
+        return $this;
+    }
+
+    public function getGastosEnvio(): string
+    {
+        return $this->gastosEnvio;
+    }
+
+    public function setGastosEnvio(string $gastosEnvio): static
+    {
+        $this->gastosEnvio = $gastosEnvio;
 
         return $this;
     }

@@ -1,6 +1,6 @@
 {% extends "base.html.twig" %}
 
-{% block title %}Create Account - UrbanSole{% endblock %}
+{% block title %}Create Account - Urban Sole{% endblock %}
 
 {% block body %}
 <style>
@@ -28,7 +28,7 @@
     
     .auth-form-subtitle {
         font-size: 14px;
-        color: #666;
+        color: #595959;
         margin-bottom: 40px;
         letter-spacing: 0.5px;
     }
@@ -66,7 +66,7 @@
     }
     
     .auth-form-input::placeholder {
-        color: #999;
+        color: #595959;
     }
     
     .auth-form-error {
@@ -97,14 +97,14 @@
     
     .auth-checkbox-label {
         font-size: 13px;
-        color: #666;
+        color: #595959;
         cursor: pointer;
         margin: 0;
         line-height: 1.4;
     }
     
     .auth-checkbox-label a {
-        color: #00ff00;
+        color: #0a7a2f;
         text-decoration: none;
         font-weight: 700;
     }
@@ -135,12 +135,12 @@
         margin-top: 24px;
         text-align: center;
         font-size: 13px;
-        color: #666;
+        color: #595959;
         letter-spacing: 0.5px;
     }
     
     .auth-form-footer a {
-        color: #00ff00;
+        color: #0a7a2f;
         text-decoration: none;
         font-weight: 700;
     }
@@ -151,7 +151,7 @@
     
     .auth-form-hint {
         font-size: 12px;
-        color: #999;
+        color: #595959;
         margin-top: 6px;
         display: block;
         letter-spacing: 0.3px;
@@ -164,22 +164,23 @@
         <p class="auth-form-subtitle">Join Urban Sole to buy and sell</p>
 
         {% if error is defined and error %}
-            <div class="auth-form-error">
+            <div class="auth-form-error" role="alert">
                 {{ error }}
             </div>
         {% endif %}
 
         <form method="post" action="{{ path('app_auth_registro') }}" data-turbo="false">
             <div class="auth-form-group">
-                <label for="nombre" class="auth-form-label">Full Name</label>
+                <label for="nombre" class="auth-form-label">Nombre</label>
                 <input 
                     type="text" 
                     id="nombre" 
                     name="nombre" 
+                    value="{{ datos.nombre }}"
                     class="auth-form-input"
                     required 
                     autofocus
-                    placeholder="Your full name"
+                    placeholder="Tu nombre"
                 >
             </div>
 
@@ -189,23 +190,25 @@
                     type="email" 
                     id="email" 
                     name="email" 
+                    value="{{ datos.email }}"
                     class="auth-form-input"
                     required
-                    placeholder="your@email.com"
+                    placeholder="tu@correo.es"
                 >
             </div>
 
             <div class="auth-form-group">
-                <label for="password" class="auth-form-label">Password</label>
+                <label for="password" class="auth-form-label">Contraseña</label>
                 <input 
                     type="password" 
                     id="password" 
                     name="password" 
+                    minlength="8" autocomplete="new-password"
                     class="auth-form-input"
                     required
-                    placeholder="Minimum 6 characters"
+                    placeholder="Mínimo 8 caracteres"
                 >
-                <span class="auth-form-hint">Must be at least 6 characters long</span>
+                <span class="auth-form-hint">Al menos 8 caracteres</span>
             </div>
 
             <div class="auth-checkbox-group">
@@ -217,17 +220,17 @@
                     required
                 >
                 <label for="terms" class="auth-checkbox-label">
-                    I agree to the <a href="#">Terms of Service</a> and <a href="#">Privacy Policy</a>
+                    Entiendo que es un proyecto de demostración y que no debo usar datos reales
                 </label>
             </div>
 
-            <input type="hidden" name="_csrf_token" value="{{ csrf_token('registro') }}">
+            <input type="hidden" name="_csrf_token" value="{{ csrf_token('submit') }}">
 
-            <button type="submit" class="auth-submit-btn">Create Account</button>
+            <button type="submit" class="auth-submit-btn">Crear cuenta</button>
         </form>
 
         <div class="auth-form-footer">
-            Already have an account? <a href="{{ path('app_auth_login') }}">Sign in</a>
+            ¿Ya tienes cuenta? <a href="{{ path('app_auth_login') }}">Iniciar sesión</a>
         </div>
     </div>
 </div>

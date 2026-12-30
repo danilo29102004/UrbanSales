@@ -3,17 +3,8 @@
 namespace App\Entity;
 
 use App\Repository\ZapatillaImagenRepository;
-use ApiPlatform\Metadata\ApiResource;
-use ApiPlatform\Metadata\Get;
-use ApiPlatform\Metadata\GetCollection;
 use Doctrine\ORM\Mapping as ORM;
 
-#[ApiResource(
-    operations: [
-        new GetCollection(),
-        new Get(),
-    ]
-)]
 #[ORM\Entity(repositoryClass: ZapatillaImagenRepository::class)]
 #[ORM\Table(name: 'zapatilla_imagen')]
 class ZapatillaImagen
