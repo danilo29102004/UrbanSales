@@ -1,6 +1,6 @@
 {% extends "base.html.twig" %}
 
-{% block title %}Catálogo de Zapatillas - UrbanSole{% endblock %}
+{% block title %}Catálogo de Zapatillas - Urban Sole{% endblock %}
 
 {% block body %}
 
@@ -61,7 +61,7 @@
         margin: 0;
         cursor: pointer;
         font-size: 13px;
-        color: #666;
+        color: #595959;
         flex: 1;
     }
 
@@ -114,7 +114,7 @@
 
     .catalog-subtitle {
         font-size: 12px;
-        color: #666;
+        color: #595959;
         margin-top: 4px;
     }
 
@@ -129,7 +129,7 @@
         font-weight: 700;
         text-transform: uppercase;
         letter-spacing: 0.5px;
-        color: #666;
+        color: #595959;
     }
 
     .sort-select {
@@ -198,7 +198,7 @@
 
     .product-category {
         font-size: 10px;
-        color: #999;
+        color: #595959;
         text-transform: uppercase;
         letter-spacing: 0.5px;
         margin-bottom: 4px;
@@ -283,7 +283,7 @@
         grid-column: 1/-1;
         text-align: center;
         padding: 60px 20px;
-        color: #999;
+        color: #595959;
     }
 
     @media (max-width: 1024px) {
@@ -323,389 +323,135 @@
             font-size: 18px;
         }
     }
+
+    .catalog-header, .sort-container { flex-wrap: wrap; gap: 12px; }
+    .filters-sidebar > summary { font-size: 13px; font-weight: 700; cursor: pointer; padding: 12px 0; }
+    .filters-sidebar button { width: 100%; padding: 12px; background: #000; color: #fff; border: 0; font-weight: 700; cursor: pointer; }
+    .filters-sidebar .limpiar { display: block; margin-top: 12px; font-size: 13px; color: #000; text-align: center; }
+    .filters-sidebar fieldset { border: 0; }
+    .price-range input { width: 100%; }
+
+    @media (max-width: 1024px) {
+        .filters-sidebar { display: block; }
+    }
 </style>
 
 <div class="catalog-container">
-    <!-- FILTERS SIDEBAR -->
-    <div class="filters-sidebar">
-        <div class="filter-section">
-            <div class="filter-title">BRAND</div>
-            <div class="filter-options">
-                <div class="filter-option">
-                    <input type="checkbox" id="brand-nike" class="brand-filter">
-                    <label for="brand-nike">Nike</label>
-                </div>
-                <div class="filter-option">
-                    <input type="checkbox" id="brand-jordan" class="brand-filter">
-                    <label for="brand-jordan">Jordan</label>
-                </div>
-                <div class="filter-option">
-                    <input type="checkbox" id="brand-adidas" class="brand-filter">
-                    <label for="brand-adidas">Adidas</label>
-                </div>
-                <div class="filter-option">
-                    <input type="checkbox" id="brand-newbalance" class="brand-filter">
-                    <label for="brand-newbalance">New Balance</label>
-                </div>
-            </div>
-        </div>
+    {# Los filtros son un formulario normal: viajan en la dirección, así que se pueden compartir y funciona «atrás». #}
+    <details class="filters-sidebar" id="filtros" open>
+        <summary>Filtros</summary>
+        {% set url = app.request.query.all %}
+        <form action="{{ path('app_zapatillas_list') }}" method="get">
+            {% if url.q is defined and url.q is not iterable %}<input type="hidden" name="q" value="{{ url.q }}">{% endif %}
 
-        <div class="filter-section">
-            <div class="filter-title">PRICE RANGE</div>
-            <div class="price-range">
-                <input type="number" id="price-min" placeholder="$0" min="0">
-                <input type="number" id="price-max" placeholder="$500+" min="0">
-            </div>
-            <button onclick="applyPriceFilter()">APPLY</button>
-        </div>
+            {% for grupo in [
+                {titulo: 'Marca', nombre: 'marca', opciones: marcas},
+                {titulo: 'Talla (US)', nombre: 'talla', opciones: tallas},
+            ] %}
+                {% set marcadas = url[grupo.nombre] is defined and url[grupo.nombre] is iterable ? url[grupo.nombre] : [url[grupo.nombre] ?? null] %}
+                <fieldset class="filter-section">
+                    <legend class="filter-title">{{ grupo.titulo }}</legend>
+                    <div class="filter-options">
+                        {% for opcion in grupo.opciones %}
+                            <div class="filter-option">
+                                <input type="checkbox" id="{{ grupo.nombre ~ loop.index }}" name="{{ grupo.nombre }}[]" value="{{ opcion }}" {{ opcion in marcadas ? 'checked' }}>
+                                <label for="{{ grupo.nombre ~ loop.index }}">{{ grupo.nombre == 'talla' ? (opcion + 0)|replace({'.': ','}) : opcion }}</label>
+                            </div>
+                        {% endfor %}
+                    </div>
+                </fieldset>
+            {% endfor %}
 
-        <div class="filter-section">
-            <div class="filter-title">SIZE (US)</div>
-            <div class="filter-options">
-                <div class="filter-option">
-                    <input type="checkbox" value="7" class="size-filter">
-                    <label>7</label>
+            <fieldset class="filter-section">
+                <legend class="filter-title">Categoría</legend>
+                {% set marcadas = url.categoria_id is defined and url.categoria_id is iterable ? url.categoria_id : [url.categoria_id ?? null] %}
+                <div class="filter-options">
+                    {% for categoria in categorias %}
+                        <div class="filter-option">
+                            <input type="checkbox" id="cat{{ categoria.id }}" name="categoria_id[]" value="{{ categoria.id }}" {{ (categoria.id ~ '') in marcadas ? 'checked' }}>
+                            <label for="cat{{ categoria.id }}">{{ categoria.nombre }}</label>
+                        </div>
+                    {% endfor %}
                 </div>
-                <div class="filter-option">
-                    <input type="checkbox" value="8" class="size-filter">
-                    <label>8</label>
-                </div>
-                <div class="filter-option">
-                    <input type="checkbox" value="9" class="size-filter">
-                    <label>9</label>
-                </div>
-                <div class="filter-option">
-                    <input type="checkbox" value="10" class="size-filter">
-                    <label>10</label>
-                </div>
-            </div>
-        </div>
+            </fieldset>
 
-        <div class="filter-section">
-            <div class="filter-title">CATEGORY</div>
-            <div class="filter-options">
-                {% for categoria in categorias %}
-                <div class="filter-option">
-                    <input type="checkbox" class="category-filter" value="{{ categoria.id }}" data-category-name="{{ categoria.nombre }}">
-                    <label>{{ categoria.nombre|upper }}</label>
+            <fieldset class="filter-section">
+                <legend class="filter-title">Precio (€)</legend>
+                <div class="price-range">
+                    <input type="number" name="precio_min" placeholder="Desde" aria-label="Precio desde" min="0" value="{{ url.precio_min is defined and url.precio_min is not iterable ? url.precio_min }}">
+                    <input type="number" name="precio_max" placeholder="Hasta" aria-label="Precio hasta" min="0" value="{{ url.precio_max is defined and url.precio_max is not iterable ? url.precio_max }}">
                 </div>
-                {% endfor %}
-            </div>
-        </div>
-    </div>
+            </fieldset>
 
-    <!-- CATALOG CONTENT -->
+            <button type="submit">Aplicar filtros</button>
+            <a class="limpiar" href="{{ path('app_zapatillas_list') }}">Quitar filtros</a>
+        </form>
+    </details>
+
     <div class="catalog-content">
         <div class="catalog-header">
             <div>
-                <h1 class="catalog-title">CATÁLOGO DE MERCADO</h1>
-                <p class="catalog-subtitle">Explora 12,402 zapatillas verificadas auténticas</p>
+                <h1 class="catalog-title">Catálogo</h1>
+                <p class="catalog-subtitle" id="resultado" aria-live="polite">Cargando…</p>
             </div>
             <div class="sort-container">
-                <label class="sort-label">ORDENAR POR:</label>
-                <select class="sort-select" id="sortSelect">
-                    <option value="popularity">POPULARIDAD</option>
-                    <option value="latest">ÓLTIMO</option>
-                    <option value="price-low">PRECIO: MENOR A MAYOR</option>
-                    <option value="price-high">PRECIO: MAYOR A MENOR</option>
+                <label class="sort-label" for="orden">Ordenar por</label>
+                <select class="sort-select" id="orden">
+                    <option value="recientes">Más recientes</option>
+                    <option value="vendidas">Más vendidas</option>
+                    <option value="precio_asc">Precio: de menor a mayor</option>
+                    <option value="precio_desc">Precio: de mayor a menor</option>
                 </select>
             </div>
         </div>
 
-        <div class="product-grid" id="productGrid">
-            <div class="empty-state">
-                <p>Cargando productos...</p>
-            </div>
-        </div>
-
-        <div class="pagination">
-            <span class="current">1</span>
-            <a href="#">2</a>
-            <a href="#">3</a>
-            <span class="dots">...</span>
-            <a href="#">45</a>
-            <a href="#">→</a>
-        </div>
+        <div class="product-grid" id="productGrid"></div>
+        <nav class="pagination" id="paginacion" aria-label="Páginas"></nav>
     </div>
 </div>
 
 <script>
-    // Inicializar variables solo si no existen (para evitar conflictos con Turbo)
-    if (typeof allProducts === 'undefined') {
-        window.allProducts = [];
-    }
-    if (typeof paginationData === 'undefined') {
-        window.paginationData = {};
-    }
-    if (typeof currentPage === 'undefined') {
-        window.currentPage = 1;
-    }
-    if (typeof itemsPerPage === 'undefined') {
-        window.itemsPerPage = 12;
-    }
+// Entre llaves para que las variables no choquen cuando Turbo vuelve a ejecutar la página.
+{
+    const rejilla = document.getElementById('productGrid');
+    const resultado = document.getElementById('resultado');
+    const orden = document.getElementById('orden');
+    const parametros = new URLSearchParams(window.location.search);
 
-    // Función para obtener URL de imagen
-    function getImageUrl(brand, model) {
-        const brandLower = (brand || '').toLowerCase();
-        const modelLower = (model || '').toLowerCase();
-        
-        const images = {
-            'jordan': 'https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=500&h=500&fit=crop',
-            'nike': 'https://images.unsplash.com/photo-1460353581641-694ee11ff7f5?w=500&h=500&fit=crop',
-            'adidas': 'https://images.unsplash.com/photo-1556821552-5d6deb0c1819?w=500&h=500&fit=crop',
-            'new balance': 'https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=500&h=500&fit=crop',
-            'puma': 'https://images.unsplash.com/photo-1460353581641-694ee11ff7f5?w=500&h=500&fit=crop',
-            'vans': 'https://images.unsplash.com/photo-1576209262819-45e6c88955ba?w=500&h=500&fit=crop',
-            'converse': 'https://images.unsplash.com/photo-1576209262819-45e6c88955ba?w=500&h=500&fit=crop',
-            'asics': 'https://images.unsplash.com/photo-1556821552-5d6deb0c1819?w=500&h=500&fit=crop',
-            'hoka': 'https://images.unsplash.com/photo-1460353581641-694ee11ff7f5?w=500&h=500&fit=crop',
-            'balenciaga': 'https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=500&h=500&fit=crop',
-            'louis vuitton': 'https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=500&h=500&fit=crop',
-        };
-        
-        for (let key in images) {
-            if (brandLower.includes(key) || modelLower.includes(key)) {
-                return images[key];
-            }
+    if (window.matchMedia('(max-width: 1024px)').matches) document.getElementById('filtros').open = false;
+    if ([...orden.options].some((o) => o.value === parametros.get('orden'))) orden.value = parametros.get('orden');
+
+    // Dirección de esta misma página cambiando un solo parámetro.
+    const direccion = (cambios) => {
+        const nuevos = new URLSearchParams(parametros);
+        for (const [clave, valor] of Object.entries(cambios)) nuevos.set(clave, valor);
+        return '/zapatillas?' + nuevos;
+    };
+    orden.addEventListener('change', () => { window.location.href = direccion({ orden: orden.value, pagina: 1 }); });
+
+    const pintarPaginas = ({ pagina_actual: actual, total_paginas: total }) => {
+        if (total <= 1) return '';
+        const enlace = (n, texto = n) => `<a href="${Tienda.esc(direccion({ pagina: n }))}" aria-label="Página ${n}">${texto}</a>`;
+        let html = actual > 1 ? enlace(actual - 1, '←') : '';
+        for (let n = 1; n <= total; n++) {
+            if (n === actual) html += `<span class="current" aria-current="page">${n}</span>`;
+            else if (n === 1 || n === total || Math.abs(n - actual) <= 2) html += enlace(n);
+            else if (Math.abs(n - actual) === 3) html += '<span class="dots">…</span>';
         }
-        
-        return 'https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=500&h=500&fit=crop';
-    }
+        return html + (actual < total ? enlace(actual + 1, '→') : '');
+    };
 
-    async function cargarZapatillas(pagina = 1) {
-        try {
-            window.currentPage = pagina;
-            const response = await fetch(`/api/zapatillas?pagina=${pagina}&limit=${window.itemsPerPage}`);
-            const data = await response.json();
-            
-            if (data.zapatillas && data.zapatillas.length > 0) {
-                window.allProducts = data.zapatillas;
-                window.paginationData = data.paginacion;
-                renderProducts(window.allProducts);
-                renderPagination(window.paginationData);
-            } else {
-                document.getElementById('productGrid').innerHTML = '<div class="empty-state"><p>No hay productos disponibles</p></div>';
-                renderPagination({ total_paginas: 0 });
-            }
-        } catch (error) {
-            console.error('Error loading products:', error);
-            document.getElementById('productGrid').innerHTML = '<div class="empty-state"><p>Error al cargar productos</p></div>';
-        }
-    }
-
-    function renderProducts(products) {
-        const grid = document.getElementById('productGrid');
-        
-        // Aplicar filtro de búsqueda si existe
-        let filteredProducts = products;
-        if (window.searchQuery) {
-            filteredProducts = products.filter(p => {
-                const marca = (p.marca || '').toLowerCase();
-                const modelo = (p.modelo || '').toLowerCase();
-                return marca.includes(window.searchQuery) || modelo.includes(window.searchQuery);
-            });
-        }
-        
-        if (filteredProducts.length === 0) {
-            grid.innerHTML = '<div class="empty-state"><p>No hay productos que coincidan con los filtros</p></div>';
-            return;
-        }
-
-        grid.innerHTML = filteredProducts.map(product => `
-            <a href="/zapatillas/${product.id}" class="product-card">
-                <div class="product-badge">VERIFIED</div>
-                <div class="product-image"><img src="${product.imagen || getImageUrl(product.marca, product.modelo)}" alt="${product.modelo}" style="width:100%; height:100%; object-fit:cover;"></div>
-                <div class="product-info">
-                    <div class="product-category">${product.marca || 'NIKE'}</div>
-                    <div class="product-name">${product.modelo || 'Sneaker'}</div>
-                    <div style="font-size: 11px; color: #999; margin-bottom: 8px;">Last sale: ${product.ultima_venta || '8 days ago'}</div>
-                    <div class="product-footer">
-                        <div class="product-price">$${product.precio || '0'}</div>
-                        <button class="product-buy" onclick="agregarCarrito(event, ${product.id})">BUY</button>
-                    </div>
-                </div>
-            </a>
-        `).join('');
-    }
-
-    function renderPagination(pag) {
-        const paginationContainer = document.querySelector('.pagination');
-        if (!pag || pag.total_paginas <= 1) {
-            paginationContainer.innerHTML = '';
-            return;
-        }
-
-        let html = '';
-        const totalPages = pag.total_paginas;
-        const currentPage = pag.pagina_actual;
-
-        // Botón anterior
-        if (currentPage > 1) {
-            html += `<a href="#" onclick="cargarZapatillas(${currentPage - 1}); return false;">←</a>`;
-        } else {
-            html += `<span style="opacity: 0.3;">←</span>`;
-        }
-
-        // Números de página
-        let startPage = Math.max(1, currentPage - 2);
-        let endPage = Math.min(totalPages, currentPage + 2);
-
-        if (startPage > 1) {
-            html += `<a href="#" onclick="cargarZapatillas(1); return false;">1</a>`;
-            if (startPage > 2) {
-                html += `<span class="dots">...</span>`;
-            }
-        }
-
-        for (let i = startPage; i <= endPage; i++) {
-            if (i === currentPage) {
-                html += `<span class="current">${i}</span>`;
-            } else {
-                html += `<a href="#" onclick="cargarZapatillas(${i}); return false;">${i}</a>`;
-            }
-        }
-
-        if (endPage < totalPages) {
-            if (endPage < totalPages - 1) {
-                html += `<span class="dots">...</span>`;
-            }
-            html += `<a href="#" onclick="cargarZapatillas(${totalPages}); return false;">${totalPages}</a>`;
-        }
-
-        // Botón siguiente
-        if (currentPage < totalPages) {
-            html += `<a href="#" onclick="cargarZapatillas(${currentPage + 1}); return false;">→</a>`;
-        } else {
-            html += `<span style="opacity: 0.3;">→</span>`;
-        }
-
-        paginationContainer.innerHTML = html;
-    }
-
-    function applyPriceFilter() {
-        const minPrice = parseFloat(document.getElementById('price-min').value) || 0;
-        const maxPrice = parseFloat(document.getElementById('price-max').value) || Infinity;
-        
-        const filtered = window.allProducts.filter(p => p.precio >= minPrice && p.precio <= maxPrice);
-        renderProducts(filtered);
-    }
-
-    document.getElementById('sortSelect').addEventListener('change', (e) => {
-        const sort = e.target.value;
-        let sorted = [...window.allProducts];
-        
-        if (sort === 'price-low') {
-            sorted.sort((a, b) => a.precio - b.precio);
-        } else if (sort === 'price-high') {
-            sorted.sort((a, b) => b.precio - a.precio);
-        } else if (sort === 'latest') {
-            sorted.reverse();
-        }
-        
-        renderProducts(sorted);
-    });
-
-    // Event listeners para filtros de categoría
-    document.querySelectorAll('.category-filter').forEach(checkbox => {
-        checkbox.addEventListener('change', async function() {
-            const selectedCategories = Array.from(document.querySelectorAll('.category-filter:checked'))
-                .map(cb => cb.value);
-            
-            if (selectedCategories.length === 0) {
-                // Si no hay categorías seleccionadas, cargar todas las zapatillas
-                cargarZapatillas();
-            } else {
-                // Cargar zapatillas de la primera categoría seleccionada
-                // (Para multi-select, sería necesario ajustar la lógica en el backend)
-                const categoryId = selectedCategories[0];
-                await cargarZapatillasPorCategoria(categoryId);
-            }
-        });
-    });
-
-    // Función para cargar zapatillas por categoría
-    async function cargarZapatillasPorCategoria(categoriaId) {
-        try {
-            window.currentPage = 1;
-            const response = await fetch(`/api/zapatillas?categoria_id=${categoriaId}&pagina=1&limit=${window.itemsPerPage || 12}`);
-            const data = await response.json();
-            
-            if (data.zapatillas && data.zapatillas.length > 0) {
-                window.allProducts = data.zapatillas;
-                window.paginationData = data.paginacion;
-                renderProducts(window.allProducts);
-                renderPagination(window.paginationData);
-            } else {
-                document.getElementById('productGrid').innerHTML = '<div class="empty-state"><p>No hay productos en esta categoría</p></div>';
-                renderPagination({ total_paginas: 0 });
-            }
-        } catch (error) {
-            console.error('Error loading products by category:', error);
-            document.getElementById('productGrid').innerHTML = '<div class="empty-state"><p>Error al cargar productos</p></div>';
-        }
-    }
-
-    async function agregarCarrito(event, zapatillaId) {
-        event.preventDefault();
-        event.stopPropagation();
-
-        if (!{{ app.user ? 'true' : 'false' }}) {
-            window.location.href = '{{ path("app_auth_login") }}';
-            return;
-        }
-
-        try {
-            const response = await fetch('/api/carrito/agregar', {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json'
-                },
-                body: JSON.stringify({
-                    zapatilla_id: zapatillaId,
-                    cantidad: 1
-                })
-            });
-
-            if (response.ok) {
-                actualizarCarrito();
-                alert('✅ Added to cart');
-            } else {
-                const error = await response.json();
-                alert('Error: ' + (error.error || 'Could not add to cart'));
-            }
-        } catch (error) {
-            console.error('Error:', error);
-            alert('Error adding to cart');
-        }
-    }
-
-    async function actualizarCarrito() {
-        try {
-            const res = await fetch('/api/carrito');
-            if (res.ok) {
-                const data = await res.json();
-                document.getElementById('cartCount').textContent = data.cantidad_items || 0;
-            }
-        } catch (e) {}
-    }
-
-    // Load products on page load with search filter
-    function loadProductsWithSearch() {
-        const params = new URLSearchParams(window.location.search);
-        const searchQuery = params.get('search');
-        
-        if (searchQuery) {
-            // Guardar el término de búsqueda globalmente
-            window.searchQuery = searchQuery.toLowerCase();
-            // Cargar todas las zapatillas y aplicar el filtro
-            cargarZapatillas();
-        } else {
-            window.searchQuery = '';
-            cargarZapatillas();
-        }
-    }
-
-    loadProductsWithSearch();
+    // Filtrar, ordenar y paginar lo hace la base de datos. Antes se hacía aquí y solo sobre las 12 de la página visible.
+    Tienda.api('/api/zapatillas?' + parametros)
+        .then(({ zapatillas, paginacion }) => {
+            const n = paginacion.total_items;
+            resultado.textContent = n === 1 ? '1 zapatilla' : `${n} zapatillas`;
+            rejilla.innerHTML = zapatillas.length
+                ? zapatillas.map(Tienda.tarjeta).join('')
+                : '<p class="empty-state">No hay zapatillas con esos filtros.</p>';
+            document.getElementById('paginacion').innerHTML = pintarPaginas(paginacion);
+        })
+        .catch((error) => { resultado.textContent = error.message; });
+}
 </script>
-
 {% endblock %}

@@ -1,0 +1,36 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Pedido {{ pedido.id }} - Urban Sole{% endblock %}
+
+{% block body %}
+<div style="max-width: 900px; margin: 40px auto; padding: 0 20px;">
+    {{ include('partes/avisos.html.twig') }}
+    <h1 style="margin-bottom: 8px;">Pedido nº {{ pedido.id }}</h1>
+    <p style="margin-bottom: 24px;">{{ pedido.fecha|date('d/m/Y') }} · {{ pedido.metodoDePago }}</p>
+
+    <div style="overflow-x: auto;">
+        <table style="width: 100%; border-collapse: collapse; background: #fff; margin-bottom: 24px;">
+            <thead><tr style="text-align: left; border-bottom: 2px solid #000;"><th style="padding: 12px;">Zapatilla</th><th style="padding: 12px;">Talla</th><th style="padding: 12px;">Unidades</th><th style="padding: 12px; text-align: right;">Precio</th></tr></thead>
+            <tbody>
+                {% for linea in pedido.detallePedidos %}
+                    <tr style="border-bottom: 1px solid #ddd;">
+                        <td style="padding: 12px;"><a href="{{ path('app_zapatilla_obtener', {id: linea.zapatilla.id}) }}">{{ linea.zapatilla.marca }} {{ linea.zapatilla.modelo }}</a></td>
+                        <td style="padding: 12px;">{{ (linea.zapatilla.talla + 0)|replace({'.': ','}) }} US</td>
+                        <td style="padding: 12px;">{{ linea.cantidad }}</td>
+                        <td style="padding: 12px; text-align: right;">{{ linea.precioMomento|euros }}</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+            <tfoot>
+                <tr><td colspan="3" style="padding: 8px 12px; text-align: right;">Gastos de gestión</td><td style="padding: 8px 12px; text-align: right;">{{ pedido.gastosGestion|euros }}</td></tr>
+                <tr><td colspan="3" style="padding: 8px 12px; text-align: right;">Envío</td><td style="padding: 8px 12px; text-align: right;">{{ pedido.gastosEnvio > 0 ? pedido.gastosEnvio|euros : 'Gratis' }}</td></tr>
+                <tr><th colspan="3" style="padding: 12px; text-align: right;">Total</th><th style="padding: 12px; text-align: right;">{{ pedido.total|euros }}</th></tr>
+            </tfoot>
+        </table>
+    </div>
+
+    <h2 style="font-size: 18px;">Envío a</h2>
+    <p style="margin-bottom: 24px;">{{ pedido.direccionDeEnvio }}</p>
+    <p><a href="{{ path('app_pedidos') }}">Ver todos mis pedidos</a></p>
+</div>
+{% endblock %}

@@ -1,6 +1,6 @@
 {% extends "base.html.twig" %}
 
-{% block title %}Sign In - UrbanSole{% endblock %}
+{% block title %}Sign In - Urban Sole{% endblock %}
 
 {% block body %}
 <style>
@@ -28,7 +28,7 @@
     
     .auth-form-subtitle {
         font-size: 14px;
-        color: #666;
+        color: #595959;
         margin-bottom: 40px;
         letter-spacing: 0.5px;
     }
@@ -66,7 +66,7 @@
     }
     
     .auth-form-input::placeholder {
-        color: #999;
+        color: #595959;
     }
     
     .auth-form-error {
@@ -95,7 +95,7 @@
     
     .auth-checkbox-label {
         font-size: 13px;
-        color: #666;
+        color: #595959;
         cursor: pointer;
         margin: 0;
     }
@@ -122,12 +122,12 @@
         margin-top: 24px;
         text-align: center;
         font-size: 13px;
-        color: #666;
+        color: #595959;
         letter-spacing: 0.5px;
     }
     
     .auth-form-footer a {
-        color: #00ff00;
+        color: #0a7a2f;
         text-decoration: none;
         font-weight: 700;
     }
@@ -143,7 +143,7 @@
     
     .auth-forgot-password a {
         font-size: 13px;
-        color: #00ff00;
+        color: #0a7a2f;
         text-decoration: none;
         font-weight: 700;
     }
@@ -155,12 +155,12 @@
 
 <div class="auth-container">
     <div class="auth-form-wrapper">
-        <h1 class="auth-form-title">Sign In</h1>
-        <p class="auth-form-subtitle">Access your Urban Sole account</p>
+        <h1 class="auth-form-title">Iniciar sesión</h1>
+        <p class="auth-form-subtitle">Entra en tu cuenta de Urban Sole</p>
 
         {% if error|default(false) %}
-            <div class="auth-form-error">
-                {{ error }}
+            <div class="auth-form-error" role="alert">
+                {{ error.messageKey|trans(error.messageData, 'security') }}
             </div>
         {% endif %}
 
@@ -175,16 +175,17 @@
                     required 
                     autofocus
                     value="{{ last_email ?? '' }}"
-                    placeholder="your@email.com"
+                    placeholder="tu@correo.es"
                 >
             </div>
 
             <div class="auth-form-group">
-                <label for="password" class="auth-form-label">Password</label>
+                <label for="password" class="auth-form-label">Contraseña</label>
                 <input 
                     type="password" 
                     id="password" 
                     name="password" 
+                    autocomplete="current-password" 
                     class="auth-form-input"
                     required
                     placeholder="••••••••"
@@ -200,18 +201,14 @@
                     name="_remember_me"
                     class="auth-checkbox"
                 >
-                <label for="remember" class="auth-checkbox-label">Remember me</label>
+                <label for="remember" class="auth-checkbox-label">Recordarme en este equipo</label>
             </div>
 
-            <button type="submit" class="auth-submit-btn">Sign In</button>
+            <button type="submit" class="auth-submit-btn">Entrar</button>
         </form>
 
-        <div class="auth-forgot-password">
-            <a href="#">Forgot password?</a>
-        </div>
-
         <div class="auth-form-footer">
-            Don't have an account? <a href="{{ path('app_auth_registro') }}">Create one</a>
+            ¿No tienes cuenta? <a href="{{ path('app_auth_registro') }}">Crear una</a>
         </div>
     </div>
 </div>

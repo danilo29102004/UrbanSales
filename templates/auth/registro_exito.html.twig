@@ -1,6 +1,6 @@
 {% extends "base.html.twig" %}
 
-{% block title %}Registration Successful - UrbanSole{% endblock %}
+{% block title %}Registration Successful - Urban Sole{% endblock %}
 
 {% block body %}
 <style>
@@ -37,7 +37,7 @@
 
     .success-message {
         font-size: 14px;
-        color: #666;
+        color: #595959;
         margin-bottom: 24px;
         line-height: 1.8;
         letter-spacing: 0.3px;
@@ -52,7 +52,7 @@
         font-family: monospace;
         font-size: 13px;
         font-weight: 700;
-        color: #00ff00;
+        color: #0a7a2f;
     }
 
     .success-btn {
@@ -115,17 +115,17 @@
     }
 
     .success-step-desc {
-        color: #666;
+        color: #595959;
     }
 </style>
 
 <div class="success-container">
     <div class="success-card">
         <span class="success-icon">✓</span>
-        <h1 class="success-title">Welcome To<br>Urban Sole</h1>
+        <h1 class="success-title">Cuenta creada</h1>
         
         <p class="success-message">
-            Your account has been successfully created! You now have full access to buy and sell verified authentic sneakers.
+            Ya puedes iniciar sesión con este correo:
         </p>
 
         <div class="email-highlight">
@@ -133,31 +133,31 @@
         </div>
 
         <a href="{{ path('app_auth_login') }}" class="success-btn">
-            Sign In To Get Started
+            Iniciar sesión
         </a>
 
         <div class="success-steps">
             <div class="success-step">
                 <div class="success-step-number">1</div>
                 <div class="success-step-content">
-                    <div class="success-step-title">Explore Our Catalog</div>
-                    <div class="success-step-desc">Browse thousands of verified authentic sneakers on our marketplace.</div>
+                    <div class="success-step-title">Mira el catálogo</div>
+                    <div class="success-step-desc">Filtra por marca, talla, categoría o precio.</div>
                 </div>
             </div>
 
             <div class="success-step">
                 <div class="success-step-number">2</div>
                 <div class="success-step-content">
-                    <div class="success-step-title">Make Your First Purchase</div>
-                    <div class="success-step-desc">Add items to your cart and complete a secure checkout process.</div>
+                    <div class="success-step-title">Haz una compra de prueba</div>
+                    <div class="success-step-desc">El pago es simulado: no se cobra nada.</div>
                 </div>
             </div>
 
             <div class="success-step">
                 <div class="success-step-number">3</div>
                 <div class="success-step-content">
-                    <div class="success-step-title">Start Selling</div>
-                    <div class="success-step-desc">List your collection and earn money from every verified sale.</div>
+                    <div class="success-step-title">Vende</div>
+                    <div class="success-step-desc">Envía tu solicitud y, cuando un administrador la apruebe, publica tus zapatillas.</div>
                 </div>
             </div>
         </div>

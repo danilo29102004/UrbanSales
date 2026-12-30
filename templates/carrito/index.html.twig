@@ -1,6 +1,6 @@
 {% extends "base.html.twig" %}
 
-{% block title %}Tu Carrito - UrbanSole{% endblock %}
+{% block title %}Tu Carrito - Urban Sole{% endblock %}
 
 {% block body %}
 <style>
@@ -21,7 +21,7 @@
 
     .cart-subtitle {
         font-size: 12px;
-        color: #666;
+        color: #595959;
         margin-top: 4px;
     }
 
@@ -73,7 +73,7 @@
 
     .item-brand {
         font-size: 10px;
-        color: #999;
+        color: #595959;
         text-transform: uppercase;
         letter-spacing: 0.5px;
     }
@@ -85,7 +85,7 @@
 
     .item-specs {
         font-size: 11px;
-        color: #666;
+        color: #595959;
     }
 
     .item-actions {
@@ -134,7 +134,7 @@
     .remove-btn {
         background: none;
         border: none;
-        color: #999;
+        color: #595959;
         cursor: pointer;
         font-size: 16px;
         padding: 0;
@@ -246,7 +246,7 @@
 
     .empty-cart p {
         font-size: 16px;
-        color: #666;
+        color: #595959;
         margin-bottom: 30px;
     }
 
@@ -268,192 +268,96 @@
             align-items: flex-start;
         }
     }
+
+    .item-aviso { color: #b3261e; font-size: 13px; font-weight: 700; }
+    .btn-checkout[aria-disabled="true"] { background: #ececec; color: #595959; pointer-events: none; }
+    a.btn-checkout { display: block; text-align: center; text-decoration: none; }
 </style>
 
 <div style="max-width: 1400px; margin: 0 auto; padding: 0 20px;">
     <div class="cart-header-section">
         <div>
-            <h1 class="cart-title">TU CARRITO</h1>
-            <p class="cart-subtitle"><span id="itemCount">0</span> ARTÍCULOS EN TU SELECCIÓN</p>
+            <h1 class="cart-title">Tu carrito</h1>
+            <p class="cart-subtitle" id="itemCount" aria-live="polite">Cargando…</p>
         </div>
     </div>
 
     <div class="cart-container">
-        <div class="cart-items-section" id="cartContent">
-            <div style="text-align: center; padding: 40px; color: #999;">Cargando tu carrito...</div>
-        </div>
+        <div class="cart-items-section" id="cartContent"></div>
 
-        <div class="cart-summary">
-            <div class="summary-title">RESUMEN DEL PEDIDO</div>
-
-            <div class="summary-row">
-                <span>SUBTOTAL</span>
-                <span id="subtotal">$0.00</span>
-            </div>
-
-            <div class="summary-row">
-                <span>GASTOS DE PROCESAMIENTO</span>
-                <span id="fees">$0.00</span>
-            </div>
-
-            <div class="summary-row">
-                <span>ENVÍO EXPRESS</span>
-                <span id="shipping" style="color: #00ff00; font-weight: 700;">GRATIS</span>
-            </div>
-
-            <div class="summary-row total">
-                <span>TOTAL</span>
-                <span id="total">$0.00</span>
-            </div>
-
-            <button class="btn-checkout" id="checkoutBtn" onclick="irAlCheckout()">PROCEDER AL PAGO →</button>
-            <a href="/zapatillas" class="btn-continue">CONTINUAR COMPRANDO</a>
-
-            <div class="guarantee">
-                <div class="guarantee-title">🟢 AUTENTICIDAD GARANTIZADA</div>
-                <div>Cada par es inspeccionado manualmente por nuestro equipo de especialistas en autenticación antes del envío.</div>
-            </div>
-
-            <div class="guarantee" style="border-left-color: #000; border-left-width: 3px; margin-top: 12px;">
-                <div class="guarantee-title">🔒 TRANSACCIÓN SEGURA</div>
-                <div>Procesamiento de pagos encriptado y protección del comprador en cada transacción del mercado secundario.</div>
-            </div>
+        <div class="cart-summary" id="resumen" hidden>
+            <h2 class="summary-title">Resumen</h2>
+            <div class="summary-row"><span>Subtotal</span><span id="subtotal"></span></div>
+            <div class="summary-row"><span>Gastos de gestión (4 %)</span><span id="gestion"></span></div>
+            <div class="summary-row"><span>Envío (gratis si pasa de 100 €)</span><span id="envio"></span></div>
+            <div class="summary-row total"><span>Total</span><span id="total"></span></div>
+            <a class="btn-checkout" id="checkoutBtn" href="{{ path('app_checkout') }}">Ir al pago</a>
+            <a href="{{ path('app_zapatillas_list') }}" class="btn-continue">Seguir comprando</a>
         </div>
     </div>
 </div>
 
 <script>
-let cart = [];
+{
+    const lista = document.getElementById('cartContent');
+    const { esc, precio } = Tienda;
 
-async function cargarCarrito() {
-    try {
-        const response = await fetch('/api/carrito');
-        
-        if (response.status === 401) {
-            document.getElementById('cartContent').innerHTML = `<div class="empty-cart"><p>Inicia sesión para ver tu carrito</p><a href="{{ path('app_auth_login') }}" class="btn-checkout" style="display:inline-block;width:auto;margin-top:0;">INICIAR SESIÓN</a></div>`;
-            return;
-        }
+    const vacio = (texto, enlace, boton) => {
+        document.getElementById('resumen').hidden = true;
+        document.getElementById('itemCount').textContent = '';
+        lista.innerHTML = `<div class="empty-cart"><p>${esc(texto)}</p><a href="${esc(enlace)}" class="btn-checkout">${esc(boton)}</a></div>`;
+    };
 
-        const data = await response.json();
+    // El servidor devuelve el carrito entero después de cada cambio y aquí solo se pinta: no se hace ninguna cuenta.
+    const pintar = (carrito) => {
+        Tienda.contador(carrito.cantidad_items);
+        if (!carrito.detalles.length) return vacio('Tu carrito está vacío.', '/zapatillas', 'Ver catálogo');
 
-        if (!data.detalles || data.detalles.length === 0) {
-            document.getElementById('cartContent').innerHTML = `<div class="empty-cart"><p>Your cart is empty</p><a href="/zapatillas" class="btn-checkout" style="display:inline-block;width:auto;margin-top:0;">SHOP NOW</a></div>`;
-            return;
-        }
-
-        cart = data.detalles;
-        mostrarCarrito(data);
-
-    } catch (error) {
-        console.error('Error:', error);
-        document.getElementById('cartContent').innerHTML = '<div style="color:#d32f2f;padding:20px;">Error loading cart</div>';
-    }
-}
-
-function mostrarCarrito(data) {
-    const html = cart.map(item => `
-        <div class="cart-item">
-            <div class="item-image" style="background-image: url('${item.zapatilla.imagen || 'https://via.placeholder.com/120x120'}'); background-size: cover; background-position: center;"></div>
-            <div class="item-details">
-                <div class="item-brand">${item.zapatilla.marca}</div>
-                <div class="item-name">${item.zapatilla.modelo}</div>
-                <div class="item-specs">SKU ID: 2024-${item.zapatilla.id}</div>
-            </div>
-            <div class="item-actions">
-                <div class="item-price">$${item.zapatilla.precio}</div>
-                <div class="item-qty-controls">
-                    <button class="qty-btn" onclick="cambiarCantidad(${item.id}, ${item.cantidad - 1})">−</button>
-                    <div class="qty-display">${item.cantidad}</div>
-                    <button class="qty-btn" onclick="cambiarCantidad(${item.id}, ${item.cantidad + 1})">+</button>
+        lista.innerHTML = carrito.detalles.map(({ id, cantidad, disponible, zapatilla: z }) => `
+            <div class="cart-item">
+                <img class="item-image" src="${esc(Tienda.imagen(z))}" alt="" style="width: 100%; object-fit: cover;">
+                <div class="item-details">
+                    <div class="item-brand">${esc(z.marca)}</div>
+                    <a class="item-name" href="/zapatillas/${Number(z.id)}" style="color: inherit;">${esc(z.modelo)}</a>
+                    <div class="item-specs">Talla ${esc(Tienda.talla(z.talla))} US</div>
+                    ${disponible ? '' : `<div class="item-aviso">${z.stock > 0 ? `Solo quedan ${Number(z.stock)}` : 'Agotada'}: ajusta la cantidad para poder pagar.</div>`}
                 </div>
-                <button class="remove-btn" onclick="eliminarDelCarrito(${item.id})">×</button>
-            </div>
-        </div>
-    `).join('');
+                <div class="item-actions">
+                    <div class="item-price">${esc(precio(z.precio))}</div>
+                    <div class="item-qty-controls">
+                        <button type="button" class="qty-btn" data-linea="${Number(id)}" data-cantidad="${cantidad - 1}" aria-label="Quitar una unidad de ${esc(z.modelo)}">−</button>
+                        <div class="qty-display">${Number(cantidad)}</div>
+                        <button type="button" class="qty-btn" data-linea="${Number(id)}" data-cantidad="${cantidad + 1}" aria-label="Añadir una unidad de ${esc(z.modelo)}">+</button>
+                    </div>
+                    <button type="button" class="remove-btn" data-linea="${Number(id)}" data-cantidad="0" style="font-size: 13px; text-decoration: underline;" aria-label="Eliminar ${esc(z.modelo)}">Eliminar</button>
+                </div>
+            </div>`).join('');
 
-    document.getElementById('cartContent').innerHTML = html;
-    
-    actualizarResumen(data);
-}
+        document.getElementById('itemCount').textContent = carrito.cantidad_items === 1 ? '1 artículo' : `${carrito.cantidad_items} artículos`;
+        for (const campo of ['subtotal', 'gestion', 'total']) document.getElementById(campo).textContent = precio(carrito[campo]);
+        document.getElementById('envio').textContent = Number(carrito.envio) ? precio(carrito.envio) : 'Gratis';
+        document.getElementById('checkoutBtn').setAttribute('aria-disabled', String(carrito.detalles.some((d) => !d.disponible)));
+        document.getElementById('resumen').hidden = false;
+    };
 
-function actualizarResumen(data) {
-    const subtotal = (data.subtotal || 0);
-    const fees = Math.round(subtotal * 0.04 * 100) / 100; // 4% fees
-    const shipping = subtotal > 100 ? 0 : 15;
-    const total = subtotal + fees + shipping;
-
-    document.getElementById('itemCount').textContent = cart.length;
-    document.getElementById('subtotal').textContent = '$' + subtotal.toFixed(2);
-    document.getElementById('fees').textContent = '$' + fees.toFixed(2);
-    document.getElementById('shipping').textContent = shipping === 0 ? 'FREE' : '$' + shipping.toFixed(2);
-    if (shipping === 0) {
-        document.getElementById('shipping').style.color = '#00ff00';
-        document.getElementById('shipping').style.fontWeight = '700';
-    }
-    document.getElementById('total').textContent = '$' + total.toFixed(2);
-}
-
-async function cambiarCantidad(itemId, nuevaCantidad) {
-    if (nuevaCantidad < 1) {
-        eliminarDelCarrito(itemId);
-        return;
-    }
-
-    try {
-        const response = await fetch(`/api/carrito/${itemId}`, {
-            method: 'PUT',
-            headers: {
-                'Content-Type': 'application/json'
-            },
-            body: JSON.stringify({
-                cantidad: nuevaCantidad
-            })
-        });
-
-        if (response.ok) {
-            cargarCarrito();
+    lista.addEventListener('click', async (e) => {
+        const boton = e.target.closest('[data-linea]');
+        if (!boton) return;
+        const { linea, cantidad } = boton.dataset;
+        lista.querySelectorAll('button').forEach((b) => { b.disabled = true; });
+        try {
+            pintar(Number(cantidad) > 0
+                ? await Tienda.api(`/api/carrito/actualizar/${linea}`, { metodo: 'PATCH', datos: { cantidad: Number(cantidad) } })
+                : await Tienda.api(`/api/carrito/eliminar/${linea}`, { metodo: 'DELETE' }));
+        } catch (error) {
+            Tienda.aviso(error.message, true);
+            lista.querySelectorAll('button').forEach((b) => { b.disabled = false; });
         }
-    } catch (error) {
-        console.error('Error:', error);
-    }
+    });
+
+    Tienda.api('/api/carrito').then(pintar).catch((error) => error.estado === 401
+        ? vacio('Inicia sesión para ver tu carrito.', '{{ path('app_auth_login') }}', 'Iniciar sesión')
+        : vacio(error.message, '/carrito', 'Reintentar'));
 }
-
-async function eliminarDelCarrito(itemId) {
-    try {
-        const response = await fetch(`/api/carrito/${itemId}`, {
-            method: 'DELETE'
-        });
-
-        if (response.ok) {
-            cargarCarrito();
-            actualizarCarrito();
-        }
-    } catch (error) {
-        console.error('Error:', error);
-    }
-}
-
-async function actualizarCarrito() {
-    try {
-        const res = await fetch('/api/carrito');
-        if (res.ok) {
-            const data = await res.json();
-            document.getElementById('cartCount').textContent = data.cantidad_items || 0;
-        }
-    } catch (e) {}
-}
-
-function irAlCheckout() {
-    if (cart.length === 0) {
-        alert('Tu carrito está vacío');
-        return;
-    }
-    window.location.href = '/checkout';
-}
-
-// Cargar carrito al abrir la página
-cargarCarrito();
 </script>
-
 {% endblock %}
-

@@ -1,25 +1,15 @@
 {% extends "base.html.twig" %}
 
-{% block title %}Editar Zapatilla - UrbanSole{% endblock %}
+{% block title %}Editar Zapatilla - Urban Sole{% endblock %}
 
-{% block content %}
+{% block body %}
 <div class="container" style="max-width: 700px; margin: 40px auto; padding: 0 20px;">
     <h1 style="font-size: 2.5rem; font-weight: 700; margin-bottom: 30px;">Editar Zapatilla</h1>
 
-    {% if app.flashes %}
-        {% for type, messages in app.flashes %}
-            {% for message in messages %}
-                {% set bgColor = (type == 'success') ? '#d4edda' : ((type == 'error') ? '#f8d7da' : '#d1ecf1') %}
-                {% set textColor = (type == 'success') ? '#155724' : ((type == 'error') ? '#721c24' : '#0c5460') %}
-                <div style="padding: 15px; margin-bottom: 20px; border-radius: 4px; background: {{ bgColor }}; color: {{ textColor }};">
-                    {{ message }}
-                </div>
-            {% endfor %}
-        {% endfor %}
-    {% endif %}
+    {{ include('partes/avisos.html.twig') }}
 
     <form method="POST" enctype="multipart/form-data" style="background: #fff; padding: 30px; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.1);">
-        
+        <input type="hidden" name="_csrf_token" value="{{ csrf_token('submit') }}">        
         <!-- Modelo -->
         <div style="margin-bottom: 24px;">
             <label for="modelo" style="display: block; margin-bottom: 8px; font-weight: 600;">Modelo</label>
@@ -72,14 +62,14 @@
         <div style="margin-bottom: 24px;">
             <label for="imagen" style="display: block; margin-bottom: 8px; font-weight: 600;">Cambiar Foto (opcional)</label>
             <div style="border: 2px dashed #ddd; border-radius: 8px; padding: 24px; text-align: center; cursor: pointer; transition: border-color 0.3s;" id="dropZone">
-                <svg style="width: 48px; height: 48px; margin: 0 auto 12px; color: #999;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <svg style="width: 48px; height: 48px; margin: 0 auto 12px; color: #595959;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
                 </svg>
-                <p style="color: #666; margin-bottom: 8px;">Arrastra tu imagen aquí o haz clic</p>
-                <p style="color: #999; font-size: 0.9rem;">JPG, PNG, GIF o WebP (máximo 5MB)</p>
+                <p style="color: #595959; margin-bottom: 8px;">Arrastra tu imagen aquí o haz clic</p>
+                <p style="color: #595959; font-size: 0.9rem;">JPG, PNG, GIF o WebP (máximo 5MB)</p>
                 <input type="file" id="imagen" name="imagen" accept="image/*" style="display: none;">
             </div>
-            <p id="fileName" style="margin-top: 8px; color: #666; font-size: 0.9rem;"></p>
+            <p id="fileName" style="margin-top: 8px; color: #595959; font-size: 0.9rem;"></p>
         </div>
 
         <!-- Botones -->
@@ -91,6 +81,7 @@
 </div>
 
 <script>
+{
     const dropZone = document.getElementById('dropZone');
     const fileInput = document.getElementById('imagen');
     const fileName = document.getElementById('fileName');
@@ -135,5 +126,6 @@
             fileName.textContent = '';
         }
     }
+}
 </script>
 {% endblock %}
