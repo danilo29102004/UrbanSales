@@ -19,18 +19,25 @@ security:
             lazy: true
             provider: app_user_provider
             custom_authenticator: App\Security\LoginAuthenticator
+            entry_point: App\Security\LoginAuthenticator
+            # Tras 5 fallos en un minuto con el mismo correo e IP, hay que esperar.
+            login_throttling:
+                max_attempts: 5
+            # Casilla «Recordarme» (antes estaba dibujada, pero no hacía nada).
+            remember_me:
+                secret: '%kernel.secret%'
+                lifetime: 1209600 # 14 días
             logout:
                 path: app_auth_logout
                 target: app_auth_login
 
     # Note: Only the *first* matching rule is applied
+    # Primera barrera, por dirección. La segunda está en cada controlador (#[IsGranted]) y en los voters,
+    # que son los que saben de quién es cada pedido y cada zapatilla.
     access_control:
-        - { path: ^/api/zapatillas, roles: PUBLIC_ACCESS }
-        - { path: ^/api/carrito, roles: ROLE_USER }
-        - { path: ^/admin/vendedores, roles: ROLE_ADMIN }
-        - { path: ^/mi-perfil, roles: ROLE_USER }
-        - { path: ^/vendedor, roles: ROLE_USER }
-        - { path: ^/dashboard, roles: ROLE_USER }
+        - { path: ^/admin, roles: ROLE_ADMIN }
+        - { path: ^/api/(carrito|pedidos), roles: ROLE_USER }
+        - { path: ^/(mi-perfil|vendedor|pedidos|checkout), roles: ROLE_USER }
 
 when@test:
     security:
