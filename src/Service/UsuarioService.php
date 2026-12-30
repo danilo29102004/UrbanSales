@@ -3,8 +3,9 @@
 namespace App\Service;
 
 use App\Entity\Usuario;
-use App\Entity\Vendedor;
+use App\Exception\ReglaIncumplida;
 use App\Repository\UsuarioRepository;
+use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 
@@ -13,78 +14,64 @@ class UsuarioService
     public function __construct(
         private EntityManagerInterface $entityManager,
         private UserPasswordHasherInterface $passwordHasher,
-        private UsuarioRepository $usuarioRepository
-    ) {}
+        private UsuarioRepository $usuarioRepository,
+    ) {
+    }
 
     public function registrarUsuario(string $nombre, string $email, string $password): Usuario
     {
-        // Validar que no exista
-        $existente = $this->usuarioRepository->findOneBy(['email' => $email]);
-        if ($existente) {
-            throw new \Exception('El email ya está registrado');
-        }
+        $this->comprobarEmailLibre($email);
 
-        $usuario = new Usuario();
-        $usuario->setNombre($nombre);
-        $usuario->setEmail($email);
-        
-        // Hasear contraseña
-        $hashedPassword = $this->passwordHasher->hashPassword($usuario, $password);
-        $usuario->setPassword($hashedPassword);
-
+        $usuario = (new Usuario())->setNombre($nombre)->setEmail($email);
+        $usuario->setPassword($this->passwordHasher->hashPassword($usuario, $password));
         $this->entityManager->persist($usuario);
-        $this->entityManager->flush();
+        $this->guardar();
 
         return $usuario;
-    }
-
-    public function convertirAVendedor(Usuario $usuario, string $dni, string $documentoRuta): Vendedor
-    {
-        // Validar que no sea ya vendedor
-        if ($usuario->getVendedor()) {
-            throw new \Exception('El usuario ya es vendedor');
-        }
-
-        $vendedor = new Vendedor();
-        $vendedor->setUsuario($usuario);
-        $vendedor->setDni($dni);
-        $vendedor->setDocumentacion($documentoRuta);
-        $vendedor->setEstado('PENDIENTE');
-        $vendedor->setFechaSolicitud(new \DateTime());
-
-        $this->entityManager->persist($vendedor);
-        $this->entityManager->flush();
-
-        return $vendedor;
     }
 
     public function obtenerPorEmail(string $email): ?Usuario
     {
-        return $this->usuarioRepository->findOneBy(['email' => $email]);
+        return $this->usuarioRepository->findOneBy(['email' => Usuario::normalizarEmail($email)]);
     }
 
-    public function obtenerPorId(int $id): ?Usuario
+    /**
+     * Cambiar el correo o la contraseña pide la contraseña actual: si alguien encuentra
+     * la sesión abierta, no puede quedarse con la cuenta.
+     */
+    public function actualizarPerfil(Usuario $usuario, string $nombre, string $email, string $passwordActual, string $passwordNueva): void
     {
-        return $this->usuarioRepository->find($id);
-    }
+        $cambiaEmail = Usuario::normalizarEmail($email) !== $usuario->getEmail();
 
-    public function actualizarPerfil(Usuario $usuario, string $nombre, string $email, ?string $passwordActual = null, ?string $passwordNueva = null): Usuario
-    {
-        // Si hay contraseña nueva, verificar que la actual sea correcta
-        if ($passwordNueva) {
-            if (!$this->passwordHasher->isPasswordValid($usuario, $passwordActual)) {
-                throw new \Exception('La contraseña actual es incorrecta');
-            }
-            
-            $hashedPassword = $this->passwordHasher->hashPassword($usuario, $passwordNueva);
-            $usuario->setPassword($hashedPassword);
+        if (($cambiaEmail || $passwordNueva !== '') && !$this->passwordHasher->isPasswordValid($usuario, $passwordActual)) {
+            throw new ReglaIncumplida('Escribe tu contraseña actual para cambiar el email o la contraseña.');
+        }
+        if ($cambiaEmail) {
+            $this->comprobarEmailLibre($email);
         }
 
-        $usuario->setNombre($nombre);
-        $usuario->setEmail($email);
+        $usuario->setNombre($nombre)->setEmail($email);
+        if ($passwordNueva !== '') {
+            $usuario->setPassword($this->passwordHasher->hashPassword($usuario, $passwordNueva));
+        }
+        $this->guardar();
+    }
 
-        $this->entityManager->flush();
+    private function comprobarEmailLibre(string $email): void
+    {
+        if ($this->obtenerPorEmail($email)) {
+            throw new ReglaIncumplida('El email ya está registrado.', 409);
+        }
+    }
 
-        return $usuario;
+    private function guardar(): void
+    {
+        try {
+            $this->entityManager->flush();
+        } catch (UniqueConstraintViolationException) {
+            // Dos registros a la vez con el mismo correo: los dos pasan la comprobación de arriba
+            // y el índice único de la base de datos frena al segundo.
+            throw new ReglaIncumplida('El email ya está registrado.', 409);
+        }
     }
 }

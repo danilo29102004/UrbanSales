@@ -12,9 +12,10 @@ class RegistroDTO
 
     #[Assert\NotBlank(message: 'El email es obligatorio')]
     #[Assert\Email(message: 'El email no es válido')]
+    #[Assert\Length(max: 180)]
     public string $email = '';
 
     #[Assert\NotBlank(message: 'La contraseña es obligatoria')]
-    #[Assert\Length(min: 6, minMessage: 'La contraseña debe tener al menos 6 caracteres')]
+    #[Assert\Length(min: 8, max: 128, minMessage: 'La contraseña debe tener al menos 8 caracteres')]
     public string $password = '';
 }

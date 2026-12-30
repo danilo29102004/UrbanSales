@@ -2,161 +2,52 @@
 
 namespace App\Controller;
 
+use App\DTO\DatosCompra;
+use App\Entity\Pedido;
+use App\Entity\Usuario;
+use App\Security\Voter\PedidoVoter;
 use App\Service\PedidoService;
-use App\Service\CarritoService;
-use App\Service\UsuarioService;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
-use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\HttpKernel\Attribute\MapRequestPayload;
 use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Component\Routing\Requirement\Requirement;
+use Symfony\Component\Security\Http\Attribute\CurrentUser;
+use Symfony\Component\Security\Http\Attribute\IsGranted;
 
-#[Route('/pedidos')]
+#[IsGranted('ROLE_USER')]
 class PedidoController extends AbstractController
 {
-    public function __construct(
-        private PedidoService $pedidoService,
-        private CarritoService $carritoService,
-        private UsuarioService $usuarioService
-    ) {}
-
-    #[Route('/usuario/{usuarioId}', name: 'app_pedidos_usuario', methods: ['GET'])]
-    public function obtenerPedidosUsuario(int $usuarioId): Response
+    public function __construct(private PedidoService $pedidoService)
     {
-        try {
-            $usuario = $this->usuarioService->obtenerPorId($usuarioId);
-            if (!$usuario) {
-                return $this->json(['error' => 'Usuario no encontrado'], 404);
-            }
-
-            $pedidos = $this->pedidoService->obtenerPedidosUsuario($usuario);
-
-            $resultado = [];
-            foreach ($pedidos as $pedido) {
-                $items = [];
-                foreach ($pedido->getDetallePedidos() as $detalle) {
-                    $items[] = [
-                        'zapatilla' => $detalle->getZapatilla()->getModelo(),
-                        'cantidad' => $detalle->getCantidad(),
-                        'precio' => $detalle->getPrecioMomento()
-                    ];
-                }
-
-                $resultado[] = [
-                    'id' => $pedido->getId(),
-                    'fecha' => $pedido->getFecha()->format('Y-m-d H:i:s'),
-                    'total' => $pedido->getTotal(),
-                    'metodo_pago' => $pedido->getMetodoDePago(),
-                    'direccion_envio' => $pedido->getDireccionDeEnvio(),
-                    'items' => $items
-                ];
-            }
-
-            return $this->json(['pedidos' => $resultado]);
-
-        } catch (\Exception $e) {
-            return $this->json(['error' => $e->getMessage()], 400);
-        }
     }
 
-    #[Route('/{id}', name: 'app_pedido_obtener', methods: ['GET'])]
-    public function obtener(int $id): Response
+    #[Route('/pedidos', name: 'app_pedidos', methods: ['GET'])]
+    public function misPedidos(#[CurrentUser] Usuario $usuario): Response
     {
-        try {
-            $pedido = $this->pedidoService->obtenerPorId($id);
-            if (!$pedido) {
-                return $this->json(['error' => 'Pedido no encontrado'], 404);
-            }
-
-            $items = [];
-            foreach ($pedido->getDetallePedidos() as $detalle) {
-                $items[] = [
-                    'zapatilla' => $detalle->getZapatilla()->getModelo(),
-                    'cantidad' => $detalle->getCantidad(),
-                    'precio_momento' => $detalle->getPrecioMomento(),
-                    'subtotal' => (float)$detalle->getPrecioMomento() * $detalle->getCantidad()
-                ];
-            }
-
-            return $this->json([
-                'pedido' => [
-                    'id' => $pedido->getId(),
-                    'fecha' => $pedido->getFecha()->format('Y-m-d H:i:s'),
-                    'total' => $pedido->getTotal(),
-                    'metodo_pago' => $pedido->getMetodoDePago(),
-                    'direccion_envio' => $pedido->getDireccionDeEnvio(),
-                    'usuario' => $pedido->getUsuario()->getNombre(),
-                    'items' => $items
-                ]
-            ]);
-
-        } catch (\Exception $e) {
-            return $this->json(['error' => $e->getMessage()], 400);
-        }
+        return $this->render('pedido/lista.html.twig', ['pedidos' => $this->pedidoService->obtenerPedidosUsuario($usuario)]);
     }
 
-    #[Route('/checkout', name: 'app_pedido_checkout', methods: ['POST'])]
-    public function checkout(Request $request): Response
+    // Con el pedido de otra persona responde 404, no 403: así no se puede averiguar qué números de pedido existen.
+    #[Route('/pedidos/{id}', name: 'app_pedido_ver', requirements: ['id' => Requirement::POSITIVE_INT], methods: ['GET'])]
+    #[IsGranted(PedidoVoter::VER, 'pedido', statusCode: 404)]
+    public function ver(Pedido $pedido): Response
     {
-        try {
-            $usuarioId = $request->get('usuario_id');
-            $metodoPago = $request->get('metodo_pago');
-            $direccionEnvio = $request->get('direccion_envio');
-
-            if (!$usuarioId || !$metodoPago || !$direccionEnvio) {
-                return $this->json(['error' => 'Faltan campos obligatorios'], 400);
-            }
-
-            $usuario = $this->usuarioService->obtenerPorId($usuarioId);
-            if (!$usuario) {
-                return $this->json(['error' => 'Usuario no encontrado'], 404);
-            }
-
-            $carrito = $this->carritoService->obtenerCarrito($usuario);
-            $pedido = $this->pedidoService->crearPedido(
-                $usuario,
-                $carrito,
-                $metodoPago,
-                $direccionEnvio
-            );
-
-            // Vaciar carrito después de crear pedido
-            $this->carritoService->vaciarCarrito($carrito);
-
-            return $this->json([
-                'mensaje' => 'Pedido creado exitosamente',
-                'pedido' => [
-                    'id' => $pedido->getId(),
-                    'total' => $pedido->getTotal(),
-                    'fecha' => $pedido->getFecha()->format('Y-m-d H:i:s')
-                ]
-            ], 201);
-
-        } catch (\Exception $e) {
-            return $this->json(['error' => $e->getMessage()], 400);
-        }
+        return $this->render('pedido/ver.html.twig', ['pedido' => $pedido]);
     }
 
-    #[Route('', name: 'app_pedidos_listar', methods: ['GET'])]
-    public function listar(): Response
+    // MapRequestPayload convierte el JSON en DatosCompra y comprueba sus reglas; si algo falla responde 422 con los campos.
+    #[Route('/api/pedidos/checkout', name: 'api_pedido_checkout', methods: ['POST'], format: 'json')]
+    public function checkout(#[MapRequestPayload] DatosCompra $datos, #[CurrentUser] Usuario $usuario): JsonResponse
     {
-        try {
-            $pedidos = $this->pedidoService->obtenerTodos();
+        $pedido = $this->pedidoService->crearDesdeCarrito($usuario, $datos);
+        $this->addFlash('success', 'Pedido registrado. El pago es simulado: no se ha cobrado nada.');
 
-            $resultado = [];
-            foreach ($pedidos as $pedido) {
-                $resultado[] = [
-                    'id' => $pedido->getId(),
-                    'usuario' => $pedido->getUsuario()->getNombre(),
-                    'fecha' => $pedido->getFecha()->format('Y-m-d H:i:s'),
-                    'total' => $pedido->getTotal(),
-                    'metodo_pago' => $pedido->getMetodoDePago()
-                ];
-            }
-
-            return $this->json(['pedidos' => $resultado]);
-
-        } catch (\Exception $e) {
-            return $this->json(['error' => $e->getMessage()], 400);
-        }
+        return $this->json([
+            'id' => $pedido->getId(),
+            'total' => $pedido->getTotal(),
+            'url' => $this->generateUrl('app_pedido_ver', ['id' => $pedido->getId()]),
+        ], 201);
     }
 }

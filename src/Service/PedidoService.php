@@ -2,11 +2,13 @@
 
 namespace App\Service;
 
+use App\DTO\DatosCompra;
 use App\Entity\Pedido;
-use App\Entity\DetallePedido;
 use App\Entity\Usuario;
-use App\Entity\Carrito;
+use App\Entity\Zapatilla;
+use App\Exception\ReglaIncumplida;
 use App\Repository\PedidoRepository;
+use Doctrine\DBAL\LockMode;
 use Doctrine\ORM\EntityManagerInterface;
 
 class PedidoService
@@ -14,76 +16,68 @@ class PedidoService
     public function __construct(
         private EntityManagerInterface $entityManager,
         private PedidoRepository $pedidoRepository,
-        private ZapatillaService $zapatillaService
-    ) {}
-
-    public function crearPedido(
-        Usuario $usuario,
-        Carrito $carrito,
-        string $metodoPago,
-        string $direccionEnvio
-    ): Pedido {
-        if (count($carrito->getDetalleCarritos()) === 0) {
-            throw new \Exception('El carrito está vacío');
-        }
-
-        $pedido = new Pedido();
-        $pedido->setUsuario($usuario);
-        $pedido->setFecha(new \DateTime());
-        $pedido->setMetodoDePago($metodoPago);
-        $pedido->setDireccionDeEnvio($direccionEnvio);
-
-        // Copiar items del carrito al pedido
-        $total = 0;
-        foreach ($carrito->getDetalleCarritos() as $detalleCarrito) {
-            $detallePedido = new DetallePedido();
-            $detallePedido->setPedido($pedido);
-            $detallePedido->setZapatilla($detalleCarrito->getZapatilla());
-            $detallePedido->setCantidad($detalleCarrito->getCantidad());
-            $detallePedido->setPrecioMomento($detalleCarrito->getPrecioMomento());
-            $detallePedido->setFecha(new \DateTime());
-            
-            $this->entityManager->persist($detallePedido);
-            
-            // Actualizar stock
-            $this->zapatillaService->actualizarStock(
-                $detalleCarrito->getZapatilla(),
-                $detalleCarrito->getCantidad()
-            );
-
-            $subtotal = (float)$detalleCarrito->getPrecioMomento() * $detalleCarrito->getCantidad();
-            $total += $subtotal;
-        }
-
-        $pedido->setTotal((string)$total);
-        $this->entityManager->persist($pedido);
-        $this->entityManager->flush();
-
-        return $pedido;
+        private CarritoService $carritoService,
+    ) {
     }
 
-    public function confirmarPedido(Pedido $pedido): Pedido
+    /**
+     * Convierte el carrito en pedido. O se hace todo (pedido, stock y carrito vacío) o no se hace nada.
+     *
+     * El pago es SIMULADO: no se cobra nada. En una tienda real, aquí el pedido quedaría pendiente
+     * hasta que la pasarela (Stripe, Redsys…) confirmase el cobro.
+     */
+    public function crearDesdeCarrito(Usuario $usuario, DatosCompra $datos): Pedido
     {
-        // Aquí iría validación de pago, etc
-        $this->entityManager->flush();
-        return $pedido;
+        return $this->carritoService->enExclusiva($usuario, function () use ($usuario, $datos): Pedido {
+            $lineas = $this->carritoService->lineas($usuario);
+            if (!$lineas) {
+                throw new ReglaIncumplida('Tu carrito está vacío.', 409);
+            }
+
+            // Cada zapatilla se relee BLOQUEADA: si dos personas compran el último par a la vez, la segunda
+            // espera aquí y luego ve stock 0. Vienen ordenadas por id para que dos compras cruzadas
+            // no se esperen la una a la otra para siempre (interbloqueo).
+            foreach ($lineas as $linea) {
+                $this->entityManager->find(Zapatilla::class, $linea->getZapatilla()->getId(), LockMode::PESSIMISTIC_WRITE);
+            }
+            foreach ($lineas as $linea) {
+                $zapatilla = $linea->getZapatilla();
+                if ($zapatilla->getStock() < $linea->getCantidad()) {
+                    throw new ReglaIncumplida(\sprintf('De «%s» quedan %d unidades. Revisa tu carrito.', $zapatilla->getModelo(), $zapatilla->getStock()), 409);
+                }
+                $zapatilla->setStock($zapatilla->getStock() - $linea->getCantidad());
+            }
+
+            $importes = $this->carritoService->importes($lineas);
+            if ($importes['total'] !== $datos->totalVisto) {
+                throw new ReglaIncumplida('El precio ha cambiado mientras comprabas. Revisa el nuevo total antes de confirmar.', 409);
+            }
+
+            $pedido = (new Pedido())
+                ->setUsuario($usuario)
+                ->setFecha(new \DateTime())
+                ->setMetodoDePago(DatosCompra::METODOS[$datos->metodoPago])
+                ->setDireccionDeEnvio($datos->direccionCompleta())
+                ->setGastosGestion($importes['gestion'])
+                ->setGastosEnvio($importes['envio'])
+                ->setTotal($importes['total']);
+            $this->entityManager->persist($pedido);
+
+            // Las líneas pasan del carrito al pedido con el precio de hoy congelado; el carrito queda vacío.
+            foreach ($lineas as $linea) {
+                $linea->setPrecioMomento($linea->getZapatilla()->getPrecio())->setCarrito(null);
+                $pedido->addDetallePedido($linea);
+            }
+
+            return $pedido;
+        });
     }
 
+    /**
+     * @return list<Pedido>
+     */
     public function obtenerPedidosUsuario(Usuario $usuario): array
     {
-        return $this->pedidoRepository->findBy(
-            ['usuario' => $usuario],
-            ['fecha' => 'DESC']
-        );
-    }
-
-    public function obtenerPorId(int $id): ?Pedido
-    {
-        return $this->pedidoRepository->find($id);
-    }
-
-    public function obtenerTodos(): array
-    {
-        return $this->pedidoRepository->findBy([], ['fecha' => 'DESC']);
+        return $this->pedidoRepository->findBy(['usuario' => $usuario], ['id' => 'DESC']);
     }
 }

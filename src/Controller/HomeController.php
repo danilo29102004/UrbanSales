@@ -3,9 +3,11 @@
 namespace App\Controller;
 
 use App\Repository\CategoriaRepository;
+use App\Repository\ZapatillaRepository;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 class HomeController extends AbstractController
 {
@@ -15,19 +17,13 @@ class HomeController extends AbstractController
         return $this->render('home/index.html.twig');
     }
 
-    #[Route('/dashboard', name: 'app_dashboard', methods: ['GET'])]
-    public function dashboard(): Response
-    {
-        // Redirigir al perfil del usuario
-        return $this->redirectToRoute('app_mi_perfil');
-    }
-
     #[Route('/zapatillas', name: 'app_zapatillas_list', methods: ['GET'])]
-    public function zapatillas(CategoriaRepository $categoriaRepository): Response
+    public function zapatillas(CategoriaRepository $categorias, ZapatillaRepository $zapatillas): Response
     {
-        $categorias = $categoriaRepository->findAll();
         return $this->render('zapatillas/index.html.twig', [
-            'categorias' => $categorias
+            'categorias' => $categorias->findBy([], ['nombre' => 'ASC']),
+            'marcas' => $zapatillas->marcas(),
+            'tallas' => $zapatillas->tallas(),
         ]);
     }
 
@@ -38,28 +34,17 @@ class HomeController extends AbstractController
     }
 
     #[Route('/checkout', name: 'app_checkout', methods: ['GET'])]
+    #[IsGranted('ROLE_USER')]
     public function checkout(): Response
     {
-        $usuario = $this->getUser();
-        
-        if (!$usuario) {
-            return $this->redirectToRoute('app_auth_login');
-        }
-
         return $this->render('checkout/index.html.twig');
     }
 
+    // Direcciones antiguas que siguen enlazadas.
+    #[Route('/dashboard', name: 'app_dashboard', methods: ['GET'])]
     #[Route('/perfil', name: 'app_perfil', methods: ['GET'])]
-    public function perfil(): Response
+    public function alPerfil(): Response
     {
-        $usuario = $this->getUser();
-        
-        if (!$usuario) {
-            return $this->redirectToRoute('app_auth_login');
-        }
-
-        return $this->render('usuario/perfil.html.twig', [
-            'usuario' => $usuario
-        ]);
+        return $this->redirectToRoute('app_mi_perfil');
     }
 }
