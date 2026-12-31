@@ -1,430 +1,62 @@
 {% extends "base.html.twig" %}
 
-{% block title %}Product Detail - Urban Sole{% endblock %}
+{% block title %}{{ zapatilla.marca }} {{ zapatilla.modelo }}, Urban Sole{% endblock %}
 
 {% block body %}
-<style>
-    .product-detail-wrapper {
-        max-width: 1400px;
-        margin: 0 auto;
-        padding: 0 20px;
-    }
-
-    .product-detail-container {
-        display: grid;
-        grid-template-columns: 1fr 1fr;
-        gap: 60px;
-        margin-bottom: 80px;
-    }
-
-    .product-gallery {
-        display: grid;
-        grid-template-columns: repeat(2, 1fr);
-        gap: 20px;
-    }
-
-    .gallery-image {
-        background: #1a1a1a center / cover no-repeat;
-        height: 350px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        font-size: 120px;
-        border-radius: 0;
-        cursor: pointer;
-        position: relative;
-    }
-
-    .gallery-image:nth-child(1) {
-        grid-column: 1/-1;
-    }
-
-    .gallery-image.active::after {
-        content: '';
-        position: absolute;
-        top: 0;
-        left: 0;
-        right: 0;
-        bottom: 0;
-        border: 3px solid #00ff00;
-    }
-
-    .product-info {
-        display: flex;
-        flex-direction: column;
-    }
-
-    .product-badge {
-        display: inline-flex;
-        align-items: center;
-        gap: 6px;
-        background: #00ff00;
-        color: #000;
-        padding: 6px 12px;
-        font-size: 10px;
-        font-weight: 700;
-        text-transform: uppercase;
-        letter-spacing: 0.5px;
-        width: fit-content;
-        margin-bottom: 16px;
-    }
-
-    .product-brand {
-        font-size: 11px;
-        font-weight: 700;
-        text-transform: uppercase;
-        letter-spacing: 1px;
-        color: #595959;
-        margin-bottom: 8px;
-    }
-
-    .product-title {
-        font-size: 36px;
-        font-weight: 900;
-        line-height: 1.1;
-        margin-bottom: 20px;
-        text-transform: uppercase;
-        letter-spacing: -0.5px;
-    }
-
-    .product-price {
-        font-size: 32px;
-        font-weight: 900;
-        margin-bottom: 8px;
-    }
-
-    .product-price-change {
-        font-size: 12px;
-        color: #00ff00;
-        font-weight: 700;
-        margin-bottom: 24px;
-    }
-
-    .price-history {
-        background: #f5f5f5;
-        padding: 16px;
-        margin-bottom: 30px;
-        border-radius: 0;
-    }
-
-    .price-history-title {
-        font-size: 10px;
-        font-weight: 700;
-        text-transform: uppercase;
-        letter-spacing: 0.5px;
-        color: #595959;
-        margin-bottom: 12px;
-    }
-
-    .price-history-bars {
-        display: flex;
-        gap: 4px;
-        height: 40px;
-        align-items: flex-end;
-    }
-
-    .price-bar {
-        flex: 1;
-        background: #e5e5e5;
-        border-radius: 0;
-        position: relative;
-    }
-
-    .price-bar.last-sale {
-        background: #00ff00;
-    }
-
-    .size-selector {
-        margin-bottom: 30px;
-    }
-
-    .size-title {
-        font-size: 11px;
-        font-weight: 700;
-        text-transform: uppercase;
-        letter-spacing: 1px;
-        margin-bottom: 12px;
-    }
-
-    .size-title-right {
-        float: right;
-        font-weight: 400;
-        text-transform: none;
-        letter-spacing: normal;
-    }
-
-    .size-grid {
-        display: grid;
-        grid-template-columns: repeat(4, 1fr);
-        gap: 8px;
-    }
-
-    .size-btn {
-        padding: 12px;
-        border: 1px solid #e5e5e5;
-        background: white;
-        font-size: 12px;
-        font-weight: 600;
-        cursor: pointer;
-        transition: all 0.2s;
-        border-radius: 0;
-    }
-
-    .size-btn:hover {
-        border-color: #000;
-    }
-
-    .size-btn.selected {
-        background: #000;
-        color: white;
-        border-color: #000;
-    }
-
-    .product-actions {
-        display: grid;
-        grid-template-columns: 1fr 1fr;
-        gap: 12px;
-        margin-bottom: 30px;
-    }
-
-    .btn-buy {
-        background: #000;
-        color: white;
-        padding: 16px;
-        border: none;
-        font-size: 12px;
-        font-weight: 700;
-        text-transform: uppercase;
-        letter-spacing: 1px;
-        cursor: pointer;
-        transition: all 0.2s;
-    }
-
-    .btn-buy:hover {
-        background: #333;
-    }
-
-    .btn-sell {
-        background: white;
-        color: #000;
-        padding: 16px;
-        border: 1px solid #000;
-        font-size: 12px;
-        font-weight: 700;
-        text-transform: uppercase;
-        letter-spacing: 1px;
-        cursor: pointer;
-        transition: all 0.2s;
-    }
-
-    .btn-sell:hover {
-        background: #000;
-        color: white;
-    }
-
-    .description {
-        font-size: 13px;
-        line-height: 1.6;
-        color: #595959;
-        margin-bottom: 30px;
-    }
-
-    .description-title {
-        font-size: 11px;
-        font-weight: 700;
-        text-transform: uppercase;
-        letter-spacing: 1px;
-        margin-bottom: 12px;
-        color: #000;
-    }
-
-    .guarantee-item {
-        display: flex;
-        gap: 12px;
-        align-items: flex-start;
-        padding: 16px;
-        background: #f5f5f5;
-        margin-bottom: 12px;
-        border-radius: 0;
-    }
-
-    .guarantee-icon {
-        font-size: 20px;
-        flex-shrink: 0;
-    }
-
-    .guarantee-text {
-        display: flex;
-        flex-direction: column;
-        gap: 4px;
-    }
-
-    .guarantee-title {
-        font-weight: 700;
-        font-size: 12px;
-    }
-
-    .guarantee-desc {
-        font-size: 11px;
-        color: #595959;
-    }
-
-    /* PEOPLE ALSO VIEWED */
-    .related-section {
-        margin-top: 80px;
-        padding-top: 60px;
-        border-top: 1px solid #e5e5e5;
-    }
-
-    .section-title {
-        font-size: 16px;
-        font-weight: 700;
-        text-transform: uppercase;
-        letter-spacing: 1px;
-        margin-bottom: 30px;
-    }
-
-    .related-grid {
-        display: grid;
-        grid-template-columns: repeat(4, 1fr);
-        gap: 24px;
-    }
-
-    .related-card {
-        background: white;
-        border: 1px solid #e5e5e5;
-        border-radius: 0;
-        overflow: hidden;
-        text-decoration: none;
-        color: #000;
-        transition: all 0.2s;
-    }
-
-    .related-card:hover {
-        border-color: #000;
-        box-shadow: 0 8px 24px rgba(0,0,0,0.15);
-    }
-
-    .related-image {
-        background: #f5f5f5 center / cover no-repeat;
-        height: 220px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        font-size: 80px;
-    }
-
-    .related-info {
-        padding: 16px;
-    }
-
-    .related-brand {
-        font-size: 10px;
-        color: #595959;
-        text-transform: uppercase;
-        letter-spacing: 0.5px;
-        margin-bottom: 4px;
-    }
-
-    .related-name {
-        font-size: 12px;
-        font-weight: 600;
-        margin-bottom: 8px;
-    }
-
-    .related-price {
-        font-size: 14px;
-        font-weight: 700;
-    }
-
-    @media (max-width: 1024px) {
-        .product-detail-container {
-            grid-template-columns: 1fr;
-            gap: 40px;
-        }
-
-        .related-grid {
-            grid-template-columns: repeat(2, 1fr);
-        }
-    }
-
-    @media (max-width: 768px) {
-        .product-title {
-            font-size: 24px;
-        }
-
-        .size-grid {
-            grid-template-columns: repeat(3, 1fr);
-        }
-
-        .related-grid {
-            grid-template-columns: 1fr;
-        }
-    }
-
-    .gallery-main { width: 100%; aspect-ratio: 1; object-fit: cover; background: #f5f5f5; grid-column: 1/-1; }
-    .gallery-thumb { padding: 0; border: 3px solid transparent; background: #f5f5f5; cursor: pointer; }
-    .gallery-thumb[aria-pressed="true"] { border-color: #000; }
-    .gallery-thumb img { width: 100%; height: 160px; object-fit: cover; display: block; }
-    .product-datos { display: grid; grid-template-columns: auto 1fr; gap: 8px 24px; margin: 24px 0; font-size: 14px; }
-    .product-datos dt { font-weight: 700; }
-    .product-actions { grid-template-columns: 1fr; }
-    .btn-buy:disabled { background: #ececec; color: #595959; cursor: not-allowed; }
-</style>
-
 {% set fotos = zapatilla.imagenes|map(i => i.ruta) %}
 {% if fotos is empty and zapatilla.imagen %}{% set fotos = [zapatilla.imagen] %}{% endif %}
+{% set nombre = zapatilla.marca ~ ' ' ~ zapatilla.modelo %}
 
-<div class="product-detail-wrapper">
-    {# La ficha la pinta el servidor: Twig escapa los textos solo y se ve aunque falle el JavaScript. #}
-    <div class="product-detail-container" id="productDetail">
-        <div class="product-gallery">
-            <img class="gallery-main" id="fotoGrande" {% if fotos %}src="{{ fotos|first }}"{% endif %} data-marca="{{ zapatilla.marca }}" alt="{{ zapatilla.marca }} {{ zapatilla.modelo }}">
-            {% if fotos|length > 1 %}
-                {% for foto in fotos %}
-                    <button type="button" class="gallery-thumb" data-foto="{{ foto }}" aria-pressed="{{ loop.first ? 'true' : 'false' }}" aria-label="Ver foto {{ loop.index }}"><img src="{{ foto }}" alt=""></button>
-                {% endfor %}
-            {% endif %}
-        </div>
+{# Cuatro de las zapatillas de ejemplo tienen además las 24 fotos para girarlas. #}
+{% set papeles = {siesta: '#e8b33a', cota: '#b9cbd8', brasa: '#9fc7c0', recreo: '#e58f7b'} %}
+{% set giro = null %}
+{% for id in papeles|keys %}{% if (zapatilla.imagen ?? '') starts with '/img/zapatillas/' ~ id ~ '/' %}{% set giro = id %}{% endif %}{% endfor %}
 
-        <div class="product-info">
-            <div class="product-brand">{{ zapatilla.marca }}</div>
-            <h1 class="product-title">{{ zapatilla.modelo }}</h1>
-            <div class="product-price">{{ zapatilla.precio|euros }}</div>
-
-            <dl class="product-datos">
-                <dt>Talla</dt><dd>{{ (zapatilla.talla + 0)|replace({'.': ','}) }} US</dd>
-                <dt>Categoría</dt><dd>{{ zapatilla.categoria.nombre }}</dd>
-                {% if zapatilla.vendedor %}<dt>Vendedor</dt><dd>{{ zapatilla.vendedor.nombre }}</dd>{% endif %}
-                <dt>Disponibles</dt><dd>{{ zapatilla.stock > 0 ? zapatilla.stock : 'Agotada' }}</dd>
-            </dl>
-
-            <div class="product-actions">
-                <button type="button" class="btn-buy" data-agregar="{{ zapatilla.id }}" {{ zapatilla.stock < 1 ? 'disabled' }}>{{ zapatilla.stock > 0 ? 'Añadir al carrito' : 'Agotada' }}</button>
+{# La ficha la pinta el servidor: Twig escapa los textos solo y se ve aunque falle el JavaScript. #}
+<div class="ficha">
+    <div class="galeria">
+        {% if giro %}
+            <div class="giro" id="giro" data-modelo="{{ giro }}" style="--papel: {{ papeles[giro] }}" role="slider" tabindex="0" aria-label="Girar la zapatilla" aria-valuemin="0" aria-valuemax="345" aria-valuenow="0">
+                <img src="/img/giro/{{ giro }}/00.webp" alt="{{ nombre }}">
+                <canvas></canvas>
+                <p class="giro-ayuda">Arrastra para girarla</p>
             </div>
-        </div>
+        {% endif %}
+        {% for foto in fotos %}
+            <img src="{{ foto }}" alt="{{ nombre }}, foto {{ loop.index }}" {{ loop.first ? '' : 'loading="lazy"' }}>
+        {% else %}
+            <div class="product-image"><span class="sin-foto">Sin foto</span></div>
+        {% endfor %}
     </div>
 
-    <div class="related-section">
-        <h2 class="section-title">Más zapatillas</h2>
-        <div class="related-grid" id="relatedProducts"></div>
+    <div class="ficha-datos">
+        <p>{{ zapatilla.marca }}</p>
+        <h1>{{ zapatilla.modelo }}</h1>
+        <div class="product-price">{{ zapatilla.precio|euros }}</div>
+        <dl>
+            <dt>Talla</dt><dd>{{ (zapatilla.talla + 0)|replace({'.': ','}) }} US</dd>
+            <dt>Categoría</dt><dd>{{ zapatilla.categoria.nombre }}</dd>
+            {% if zapatilla.vendedor %}<dt>La vende</dt><dd>{{ zapatilla.vendedor.nombre }}</dd>{% endif %}
+            <dt>Disponibles</dt><dd>{{ zapatilla.stock > 0 ? zapatilla.stock : 'Agotada' }}</dd>
+        </dl>
+        <button type="button" class="boton ancho" data-agregar="{{ zapatilla.id }}" {{ zapatilla.stock < 1 ? 'disabled' }}>{{ zapatilla.stock > 0 ? 'Añadir al carrito' : 'Agotada' }}</button>
+        <p class="nota" style="margin-top: 1rem;">Envío de 15 €, gratis si pasa de 100 €. Los gastos de gestión son el 4 %.</p>
     </div>
 </div>
 
+<section class="tramo">
+    <div class="tramo-cabeza"><h2>Más zapatillas</h2><a href="{{ path('app_zapatillas_list') }}">Ver todo el catálogo</a></div>
+    <div class="product-grid" id="relatedProducts"></div>
+</section>
+
 <script>
 {
-    const grande = document.getElementById('fotoGrande');
-    if (!grande.getAttribute('src')) grande.src = Tienda.imagen({ marca: grande.dataset.marca });
-
-    const miniaturas = document.querySelectorAll('.gallery-thumb');
-    miniaturas.forEach((boton) => boton.addEventListener('click', () => {
-        grande.src = boton.dataset.foto;
-        miniaturas.forEach((b) => b.setAttribute('aria-pressed', String(b === boton)));
-    }));
+    const giro = document.getElementById('giro');
+    if (giro) Giro.montar(giro, giro.dataset.modelo);
 
     Tienda.api('/api/zapatillas?limit=5').then(({ zapatillas }) => {
         document.getElementById('relatedProducts').innerHTML = zapatillas
-            .filter((z) => z.id !== {{ zapatilla.id }}).slice(0, 4).map(Tienda.tarjeta).join('');
+            .filter((z) => z.id !== {{ zapatilla.id }}).slice(0, 4).map((z) => Tienda.tarjeta(z)).join('');
     }).catch(() => {});
 }
 </script>

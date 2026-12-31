@@ -1,412 +1,76 @@
 {% extends "base.html.twig" %}
 
-{% block title %}Catálogo de Zapatillas - Urban Sole{% endblock %}
+{% block title %}Catálogo, Urban Sole{% endblock %}
 
 {% block body %}
+<div class="pagina catalogo">
+    <div class="catalogo-cabeza">
+        <div>
+            <h1>Catálogo</h1>
+            <p id="resultado" aria-live="polite">Cargando…</p>
+        </div>
+        <div class="ordenar">
+            <label for="orden">Ordenar por</label>
+            <select id="orden">
+                <option value="recientes">Más recientes</option>
+                <option value="vendidas">Más vendidas</option>
+                <option value="ultimas">Quedan pocas</option>
+                <option value="precio_asc">Precio: de menor a mayor</option>
+                <option value="precio_desc">Precio: de mayor a menor</option>
+            </select>
+        </div>
+    </div>
 
-<style>
-    .catalog-container {
-        display: grid;
-        grid-template-columns: 200px 1fr;
-        gap: 40px;
-        margin-bottom: 60px;
-    }
-
-    .filters-sidebar {
-        background: white;
-        padding: 0;
-        border-radius: 0;
-        height: fit-content;
-    }
-
-    .filter-section {
-        margin-bottom: 30px;
-        padding-bottom: 20px;
-        border-bottom: 1px solid #e5e5e5;
-    }
-
-    .filter-section:last-child {
-        border-bottom: none;
-    }
-
-    .filter-title {
-        font-size: 11px;
-        font-weight: 700;
-        text-transform: uppercase;
-        letter-spacing: 1px;
-        margin-bottom: 12px;
-        color: #000;
-    }
-
-    .filter-options {
-        display: flex;
-        flex-direction: column;
-        gap: 8px;
-    }
-
-    .filter-option {
-        display: flex;
-        align-items: center;
-        gap: 8px;
-    }
-
-    .filter-option input[type="checkbox"] {
-        width: 16px;
-        height: 16px;
-        cursor: pointer;
-        accent-color: #00ff00;
-    }
-
-    .filter-option label {
-        margin: 0;
-        cursor: pointer;
-        font-size: 13px;
-        color: #595959;
-        flex: 1;
-    }
-
-    .price-range {
-        display: grid;
-        grid-template-columns: 1fr 1fr;
-        gap: 8px;
-    }
-
-    .price-range input {
-        padding: 6px;
-        border: 1px solid #e5e5e5;
-        border-radius: 0;
-        font-size: 12px;
-    }
-
-    .price-range button {
-        grid-column: 1/-1;
-        padding: 8px;
-        background: #000;
-        color: white;
-        border: none;
-        font-size: 11px;
-        font-weight: 700;
-        text-transform: uppercase;
-        cursor: pointer;
-        margin-top: 8px;
-    }
-
-    .catalog-content {
-        display: flex;
-        flex-direction: column;
-    }
-
-    .catalog-header {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        margin-bottom: 30px;
-        padding-bottom: 20px;
-        border-bottom: 1px solid #e5e5e5;
-    }
-
-    .catalog-title {
-        font-size: 24px;
-        font-weight: 900;
-        text-transform: uppercase;
-        letter-spacing: -0.5px;
-    }
-
-    .catalog-subtitle {
-        font-size: 12px;
-        color: #595959;
-        margin-top: 4px;
-    }
-
-    .sort-container {
-        display: flex;
-        align-items: center;
-        gap: 12px;
-    }
-
-    .sort-label {
-        font-size: 11px;
-        font-weight: 700;
-        text-transform: uppercase;
-        letter-spacing: 0.5px;
-        color: #595959;
-    }
-
-    .sort-select {
-        padding: 8px 12px;
-        border: 1px solid #e5e5e5;
-        background: white;
-        font-size: 12px;
-        cursor: pointer;
-    }
-
-    .product-grid {
-        display: grid;
-        grid-template-columns: repeat(3, 1fr);
-        gap: 24px;
-        margin-bottom: 60px;
-    }
-
-    .product-card {
-        background: white;
-        border: 1px solid #e5e5e5;
-        border-radius: 0;
-        overflow: hidden;
-        text-decoration: none;
-        color: #000;
-        transition: all 0.2s;
-        position: relative;
-        display: flex;
-        flex-direction: column;
-    }
-
-    .product-card:hover {
-        border-color: #000;
-        box-shadow: 0 8px 24px rgba(0,0,0,0.15);
-    }
-
-    .product-badge {
-        position: absolute;
-        top: 12px;
-        left: 12px;
-        background: #00ff00;
-        color: #000;
-        padding: 4px 8px;
-        font-size: 9px;
-        font-weight: 700;
-        text-transform: uppercase;
-        letter-spacing: 0.5px;
-        z-index: 2;
-    }
-
-    .product-image {
-        background: #f5f5f5;
-        height: 220px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        font-size: 80px;
-        position: relative;
-    }
-
-    .product-info {
-        padding: 16px;
-        flex-grow: 1;
-        display: flex;
-        flex-direction: column;
-    }
-
-    .product-category {
-        font-size: 10px;
-        color: #595959;
-        text-transform: uppercase;
-        letter-spacing: 0.5px;
-        margin-bottom: 4px;
-    }
-
-    .product-name {
-        font-size: 12px;
-        font-weight: 600;
-        line-height: 1.4;
-        margin-bottom: 8px;
-        flex-grow: 1;
-    }
-
-    .product-footer {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        margin-top: auto;
-    }
-
-    .product-price {
-        font-size: 14px;
-        font-weight: 700;
-    }
-
-    .product-buy {
-        background: #000;
-        color: white;
-        padding: 8px 12px;
-        font-size: 10px;
-        font-weight: 700;
-        text-transform: uppercase;
-        letter-spacing: 0.5px;
-        border: none;
-        cursor: pointer;
-        transition: all 0.2s;
-    }
-
-    .product-buy:hover {
-        background: #333;
-    }
-
-    .pagination {
-        display: flex;
-        justify-content: center;
-        align-items: center;
-        gap: 8px;
-        margin: 60px 0;
-    }
-
-    .pagination a,
-    .pagination span {
-        width: 36px;
-        height: 36px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        border: 1px solid #e5e5e5;
-        text-decoration: none;
-        color: #000;
-        font-size: 12px;
-        font-weight: 600;
-        transition: all 0.2s;
-        cursor: pointer;
-    }
-
-    .pagination a:hover {
-        border-color: #000;
-    }
-
-    .pagination span.current {
-        background: #000;
-        color: white;
-        border-color: #000;
-    }
-
-    .pagination span.dots {
-        border: none;
-    }
-
-    .empty-state {
-        grid-column: 1/-1;
-        text-align: center;
-        padding: 60px 20px;
-        color: #595959;
-    }
-
-    @media (max-width: 1024px) {
-        .catalog-container {
-            grid-template-columns: 1fr;
-            gap: 20px;
-        }
-
-        .filters-sidebar {
-            display: grid;
-            grid-template-columns: repeat(4, 1fr);
-            gap: 20px;
-            padding: 20px;
-            background: #f5f5f5;
-            border-radius: 0;
-        }
-
-        .product-grid {
-            grid-template-columns: repeat(2, 1fr);
-        }
-    }
-
-    @media (max-width: 768px) {
-        .catalog-container {
-            grid-template-columns: 1fr;
-        }
-
-        .filters-sidebar {
-            display: none;
-        }
-
-        .product-grid {
-            grid-template-columns: 1fr;
-        }
-
-        .catalog-title {
-            font-size: 18px;
-        }
-    }
-
-    .catalog-header, .sort-container { flex-wrap: wrap; gap: 12px; }
-    .filters-sidebar > summary { font-size: 13px; font-weight: 700; cursor: pointer; padding: 12px 0; }
-    .filters-sidebar button { width: 100%; padding: 12px; background: #000; color: #fff; border: 0; font-weight: 700; cursor: pointer; }
-    .filters-sidebar .limpiar { display: block; margin-top: 12px; font-size: 13px; color: #000; text-align: center; }
-    .filters-sidebar fieldset { border: 0; }
-    .price-range input { width: 100%; }
-
-    @media (max-width: 1024px) {
-        .filters-sidebar { display: block; }
-    }
-</style>
-
-<div class="catalog-container">
     {# Los filtros son un formulario normal: viajan en la dirección, así que se pueden compartir y funciona «atrás». #}
-    <details class="filters-sidebar" id="filtros" open>
+    <details class="filtros" id="filtros" open>
         <summary>Filtros</summary>
         {% set url = app.request.query.all %}
         <form action="{{ path('app_zapatillas_list') }}" method="get">
             {% if url.q is defined and url.q is not iterable %}<input type="hidden" name="q" value="{{ url.q }}">{% endif %}
 
             {% for grupo in [
-                {titulo: 'Marca', nombre: 'marca', opciones: marcas},
-                {titulo: 'Talla (US)', nombre: 'talla', opciones: tallas},
+                {titulo: 'Marca', nombre: 'marca', opciones: marcas, clase: 'opciones'},
+                {titulo: 'Talla (US)', nombre: 'talla', opciones: tallas, clase: 'tallas'},
             ] %}
                 {% set marcadas = url[grupo.nombre] is defined and url[grupo.nombre] is iterable ? url[grupo.nombre] : [url[grupo.nombre] ?? null] %}
-                <fieldset class="filter-section">
-                    <legend class="filter-title">{{ grupo.titulo }}</legend>
-                    <div class="filter-options">
+                <fieldset>
+                    <legend>{{ grupo.titulo }}</legend>
+                    <div class="{{ grupo.clase }}">
                         {% for opcion in grupo.opciones %}
-                            <div class="filter-option">
-                                <input type="checkbox" id="{{ grupo.nombre ~ loop.index }}" name="{{ grupo.nombre }}[]" value="{{ opcion }}" {{ opcion in marcadas ? 'checked' }}>
-                                <label for="{{ grupo.nombre ~ loop.index }}">{{ grupo.nombre == 'talla' ? (opcion + 0)|replace({'.': ','}) : opcion }}</label>
-                            </div>
+                            <label class="{{ grupo.nombre == 'talla' ? '' : 'opcion' }}"><input type="checkbox" name="{{ grupo.nombre }}[]" value="{{ opcion }}" {{ opcion in marcadas ? 'checked' }}>{{ grupo.nombre == 'talla' ? (opcion + 0)|replace({'.': ','}) : opcion }}</label>
                         {% endfor %}
                     </div>
                 </fieldset>
             {% endfor %}
 
-            <fieldset class="filter-section">
-                <legend class="filter-title">Categoría</legend>
+            <fieldset>
+                <legend>Categoría</legend>
                 {% set marcadas = url.categoria_id is defined and url.categoria_id is iterable ? url.categoria_id : [url.categoria_id ?? null] %}
-                <div class="filter-options">
+                <div class="opciones">
                     {% for categoria in categorias %}
-                        <div class="filter-option">
-                            <input type="checkbox" id="cat{{ categoria.id }}" name="categoria_id[]" value="{{ categoria.id }}" {{ (categoria.id ~ '') in marcadas ? 'checked' }}>
-                            <label for="cat{{ categoria.id }}">{{ categoria.nombre }}</label>
-                        </div>
+                        <label class="opcion"><input type="checkbox" name="categoria_id[]" value="{{ categoria.id }}" {{ (categoria.id ~ '') in marcadas ? 'checked' }}>{{ categoria.nombre }}</label>
                     {% endfor %}
                 </div>
             </fieldset>
 
-            <fieldset class="filter-section">
-                <legend class="filter-title">Precio (€)</legend>
-                <div class="price-range">
+            <fieldset>
+                <legend>Precio en euros</legend>
+                <div class="precio-rango">
                     <input type="number" name="precio_min" placeholder="Desde" aria-label="Precio desde" min="0" value="{{ url.precio_min is defined and url.precio_min is not iterable ? url.precio_min }}">
                     <input type="number" name="precio_max" placeholder="Hasta" aria-label="Precio hasta" min="0" value="{{ url.precio_max is defined and url.precio_max is not iterable ? url.precio_max }}">
                 </div>
             </fieldset>
 
-            <button type="submit">Aplicar filtros</button>
-            <a class="limpiar" href="{{ path('app_zapatillas_list') }}">Quitar filtros</a>
+            <div>
+                <button type="submit" class="boton ancho">Aplicar filtros</button>
+                <p style="text-align: center; margin-top: .75rem;"><a href="{{ path('app_zapatillas_list') }}">Quitar filtros</a></p>
+            </div>
         </form>
     </details>
 
-    <div class="catalog-content">
-        <div class="catalog-header">
-            <div>
-                <h1 class="catalog-title">Catálogo</h1>
-                <p class="catalog-subtitle" id="resultado" aria-live="polite">Cargando…</p>
-            </div>
-            <div class="sort-container">
-                <label class="sort-label" for="orden">Ordenar por</label>
-                <select class="sort-select" id="orden">
-                    <option value="recientes">Más recientes</option>
-                    <option value="vendidas">Más vendidas</option>
-                    <option value="precio_asc">Precio: de menor a mayor</option>
-                    <option value="precio_desc">Precio: de mayor a menor</option>
-                </select>
-            </div>
-        </div>
-
+    <div>
         <div class="product-grid" id="productGrid"></div>
-        <nav class="pagination" id="paginacion" aria-label="Páginas"></nav>
+        <nav class="paginas" id="paginacion" aria-label="Páginas"></nav>
     </div>
 </div>
 
@@ -418,7 +82,7 @@
     const orden = document.getElementById('orden');
     const parametros = new URLSearchParams(window.location.search);
 
-    if (window.matchMedia('(max-width: 1024px)').matches) document.getElementById('filtros').open = false;
+    if (window.matchMedia('(max-width: 860px)').matches) document.getElementById('filtros').open = false;
     if ([...orden.options].some((o) => o.value === parametros.get('orden'))) orden.value = parametros.get('orden');
 
     // Dirección de esta misma página cambiando un solo parámetro.
@@ -431,14 +95,14 @@
 
     const pintarPaginas = ({ pagina_actual: actual, total_paginas: total }) => {
         if (total <= 1) return '';
-        const enlace = (n, texto = n) => `<a href="${Tienda.esc(direccion({ pagina: n }))}" aria-label="Página ${n}">${texto}</a>`;
-        let html = actual > 1 ? enlace(actual - 1, '←') : '';
+        const enlace = (n, texto = n) => `<a href="${Tienda.esc(direccion({ pagina: n }))}" ${texto === n ? `aria-label="Página ${n}"` : ''}>${texto}</a>`;
+        let html = actual > 1 ? enlace(actual - 1, 'Anterior') : '';
         for (let n = 1; n <= total; n++) {
             if (n === actual) html += `<span class="current" aria-current="page">${n}</span>`;
             else if (n === 1 || n === total || Math.abs(n - actual) <= 2) html += enlace(n);
             else if (Math.abs(n - actual) === 3) html += '<span class="dots">…</span>';
         }
-        return html + (actual < total ? enlace(actual + 1, '→') : '');
+        return html + (actual < total ? enlace(actual + 1, 'Siguiente') : '');
     };
 
     // Filtrar, ordenar y paginar lo hace la base de datos. Antes se hacía aquí y solo sobre las 12 de la página visible.
@@ -447,7 +111,7 @@
             const n = paginacion.total_items;
             resultado.textContent = n === 1 ? '1 zapatilla' : `${n} zapatillas`;
             rejilla.innerHTML = zapatillas.length
-                ? zapatillas.map(Tienda.tarjeta).join('')
+                ? zapatillas.map((z) => Tienda.tarjeta(z)).join('')
                 : '<p class="empty-state">No hay zapatillas con esos filtros.</p>';
             document.getElementById('paginacion').innerHTML = pintarPaginas(paginacion);
         })

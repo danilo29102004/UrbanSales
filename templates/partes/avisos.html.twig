@@ -1,6 +1,6 @@
 {# Mensajes de addFlash(). Se incluye en cada página que los enseña. #}
 {% for tipo, mensajes in app.flashes %}
     {% for mensaje in mensajes %}
-        <div role="{{ tipo == 'error' ? 'alert' : 'status' }}" style="padding: 15px; margin-bottom: 20px; background: {{ tipo == 'error' ? '#f8d7da' : '#d4edda' }}; color: {{ tipo == 'error' ? '#721c24' : '#155724' }};">{{ mensaje }}</div>
+        <div role="{{ tipo == 'error' ? 'alert' : 'status' }}" class="mensaje {{ tipo == 'error' ? 'mal' : 'bien' }}">{{ mensaje }}</div>
     {% endfor %}
 {% endfor %}

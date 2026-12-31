@@ -34,10 +34,23 @@ Symfony 8.0 dejó de tener soporte en julio de 2026. Las pruebas están en `test
 - Se han quitado datos inventados (número de zapatillas, subidas de precio al azar, «última venta», autenticidad garantizada, envíos) y enlaces que no llevaban a nada. Un aviso dice que es una demostración.
 
 ## Archivos quitados
-Copias duplicadas o que nadie usaba (siguen en el historial de git): `CarritoController`, y las plantillas `carrito/shop`, `home/dashboard`, `vendedor/panel`, `zapatillas/crear` y `zapatillas/editar`. Quedan sin usar `AuthService`, `ValidatorService`, `ImageService` y `LoginDTO`.
+Copias duplicadas o que nadie usaba (siguen en el historial de git): `CarritoController`, y las plantillas `carrito/shop`, `home/dashboard`, `vendedor/panel`, `zapatillas/crear` y `zapatillas/editar`. Quedan sin usar `AuthService`, `ValidatorService` y `LoginDTO`.
 
 ## Al actualizar una copia que ya tenga datos
 Haz antes una copia de la base de datos. Luego `composer install` y `php bin/console doctrine:migrations:migrate`. Si hay dos cuentas con el mismo correo, la migración se para y dice cuáles. Mueve los documentos de `public/uploads/documentos/` a `privado/documentos/`.
 
 ## Lo que falta para ser una tienda real
 Cobro real, correos, recuperar la contraseña, textos legales, y que el vendedor vea sus ventas. La app Android necesita cambiar su dirección a `/api/v1/zapatillas`; no se ha probado.
+
+# Rediseño (31 de diciembre de 2026)
+
+Hecho con apoyo de IA.
+
+- **Estilos:** cada plantilla llevaba sus estilos dentro y muchos se contradecían. Ahora todo está en `public/css/tienda.css` y las plantillas solo tienen contenido.
+- **Marcas:** se han quitado las fotos y los nombres de marcas reales. Las 12 zapatillas de ejemplo son de marcas inventadas (Zancal, Trotabarro y Bordillo) y sus fotos son imágenes en 3D hechas para el proyecto.
+- **Girar la zapatilla:** `public/js/giro.js` descarga 24 fotos y pinta en un `<canvas>` la que toca según cuánto se arrastra. Sin JavaScript queda una foto fija, y si el sistema pide menos movimiento no hay animación automática.
+- **Sin foto:** si un vendedor no sube imagen, la tarjeta lo dice. Antes ponía una foto de otra zapatilla descargada de otra web.
+- **Idioma:** quedaban textos en inglés en el registro y en los títulos de página.
+- **Quitado:** `ImageService`, que no usaba nadie, y `assets/styles/app.css`, que pisaba los estilos de las plantillas.
+
+Si tu base de datos tiene las zapatillas de ejemplo antiguas, bórralas antes de cargar las nuevas: `php bin/console app:delete-seed-data` y después `php bin/console app:seed-data`.

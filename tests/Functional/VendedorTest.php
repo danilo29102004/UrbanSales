@@ -61,12 +61,12 @@ final class VendedorTest extends TiendaTestCase
         $this->web->request('GET', '/vendedor/zapatillas/crear');
         $datos = ['modelo' => 'Samba', 'marca' => 'Adidas', 'talla' => '9.5', 'precio' => '119.95', 'stock' => '0', 'categoria_id' => $categoria];
         foreach (['precio' => '-5', 'talla' => '', 'stock' => ''] as $campo => $malo) {
-            $this->web->submitForm('Subir Zapatilla', [...$datos, $campo => $malo, 'imagenes[0]' => $this->png()]);
+            $this->web->submitForm('Publicar', [...$datos, $campo => $malo, 'imagenes[0]' => $this->png()]);
             self::assertSelectorTextContains('[role=alert]', $campo);
         }
         self::assertInputValueSame('modelo', 'Samba'); // no se pierde lo escrito
 
-        $this->web->submitForm('Subir Zapatilla', [...$datos, 'imagenes[0]' => $this->png()]);
+        $this->web->submitForm('Publicar', [...$datos, 'imagenes[0]' => $this->png()]);
         self::assertResponseRedirects();
         $z = $this->em()->getRepository(Zapatilla::class)->findOneBy(['modelo' => 'Samba']);
         $this->archivos[] = $primera = $this->raiz.'/public'.$z->getImagen();
@@ -77,7 +77,7 @@ final class VendedorTest extends TiendaTestCase
         self::assertResponseStatusCodeSame(201);
 
         $this->web->request('GET', "/vendedor/zapatillas/{$z->getId()}/editar");
-        $this->web->submitForm('Guardar Cambios', ['stock' => '7', 'imagen' => $this->png()]); // la página salía en blanco
+        $this->web->submitForm('Guardar cambios', ['stock' => '7', 'imagen' => $this->png()]); // la página salía en blanco
         self::assertResponseRedirects('/vendedor/zapatillas');
         $z = $this->recargar($z);
         self::assertSame(7, $z->getStock());

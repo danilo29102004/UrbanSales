@@ -1,168 +1,58 @@
-{% extends 'base.html.twig' %}
+{% extends "base.html.twig" %}
 
-{% block title %}Solicitar Ser Vendedor - Urban Sole{% endblock %}
+{% block title %}Vender, Urban Sole{% endblock %}
 
 {% block body %}
-<div class="container">
-    <div class="form-card">
-        <h1 class="form-title">
-            {% if vendedor %}
-                Mi Solicitud de Vendedor
-            {% else %}
-                Convertirse en Vendedor
-            {% endif %}
-        </h1>
-
-        {% if vendedor %}
-            <!-- Mostrar estado de solicitud existente -->
-            <div class="form-success" style="background-color: #f0f0f0; padding: 20px; border-radius: 8px; border-left: 4px solid #007bff; margin-bottom: 20px;">
-                <h3 style="margin-top: 0; color: #333;">Estado de tu solicitud</h3>
-                
-                <div style="margin: 15px 0;">
-                    <strong style="color: #595959;">Estado:</strong>
-                    <span style="
-                        display: inline-block;
-                        padding: 8px 12px;
-                        border-radius: 20px;
-                        font-weight: bold;
-                        margin-left: 10px;
-                        {% if vendedor.estado == 'APROBADO' %}
-                            background-color: #d4edda;
-                            color: #155724;
-                        {% elseif vendedor.estado == 'RECHAZADO' %}
-                            background-color: #f8d7da;
-                            color: #721c24;
-                        {% else %}
-                            background-color: #fff3cd;
-                            color: #856404;
-                        {% endif %}
-                    ">
-                        {{ vendedor.estado }}
-                    </span>
-                </div>
-
-                <div style="margin: 10px 0; color: #595959;">
-                    <strong>Fecha de solicitud:</strong> {{ vendedor.fechaSolicitud.format('d/m/Y') }}
-                </div>
-
-                {% if vendedor.fechaAprobacion %}
-                    <div style="margin: 10px 0; color: #595959;">
-                        <strong>Fecha de aprobación:</strong> {{ vendedor.fechaAprobacion.format('d/m/Y') }}
-                    </div>
-                {% endif %}
+<div class="pagina estrecha">
+    {% if vendedor %}
+        <h1>{{ {APROBADO: 'Ya puedes vender', RECHAZADO: 'Solicitud rechazada', PENDIENTE: 'Estamos revisando tu solicitud'}[vendedor.estado] ?? 'Tu solicitud' }}</h1>
+        <dl class="datos">
+            <dt>Enviada el</dt><dd>{{ vendedor.fechaSolicitud|date('d/m/Y') }}</dd>
+            {% if vendedor.fechaAprobacion %}<dt>Aprobada el</dt><dd>{{ vendedor.fechaAprobacion|date('d/m/Y') }}</dd>{% endif %}
+        </dl>
+        {% if vendedor.estado == 'APROBADO' %}
+            <div class="botones">
+                <a href="{{ path('app_vendedor_zapatillas_crear') }}" class="boton">Publicar una zapatilla</a>
+                <a href="{{ path('app_vendedor_zapatillas_listar') }}" class="boton claro">Ver mis zapatillas</a>
             </div>
-
-            {% if vendedor.estado == 'APROBADO' %}
-                <div class="form-success" style="background-color: #d4edda; padding: 15px; border-radius: 8px; border-left: 4px solid #28a745; margin-bottom: 20px;">
-                    <strong style="color: #155724;">✅ ¡Felicitaciones! Tu solicitud ha sido aprobada.</strong>
-                    <p style="margin: 10px 0 0 0; color: #155724;">Ahora puedes subir zapatillas a nuestro catálogo.</p>
-                </div>
-                <div style="display: flex; gap: 10px;">
-                    <a href="{{ path('app_vendedor_zapatillas_listar') }}" class="btn-submit" style="text-decoration: none; text-align: center;">Mis zapatillas</a>
-                    <a href="{{ path('app_vendedor_zapatillas_crear') }}" class="btn-submit" style="text-decoration: none; text-align: center; background-color: #28a745;">Subir Zapatillas</a>
-                </div>
-            {% elseif vendedor.estado == 'RECHAZADO' %}
-                <div class="form-error" style="background-color: #f8d7da; padding: 15px; border-radius: 8px; border-left: 4px solid #dc3545;">
-                    <strong style="color: #721c24;">❌ Tu solicitud ha sido rechazada.</strong>
-                    <p style="margin: 10px 0 0 0; color: #721c24;">No puedes publicar zapatillas.</p>
-                </div>
-            {% else %}
-                <div class="form-error" style="background-color: #fff3cd; padding: 15px; border-radius: 8px; border-left: 4px solid #ffc107;">
-                    <strong style="color: #856404;">⏳ Tu solicitud está siendo revisada.</strong>
-                    <p style="margin: 10px 0 0 0; color: #856404;">Un administrador tiene que aprobarla.</p>
-                </div>
-            {% endif %}
-
+        {% elseif vendedor.estado == 'RECHAZADO' %}
+            <p>No puedes publicar zapatillas.</p>
         {% else %}
-            <!-- Mostrar formulario para solicitar acceso como vendedor -->
-            <p style="color: #595959; margin-bottom: 25px; line-height: 1.6;">
-                Para convertirte en vendedor en Urban Sole, necesitas rellenar <strong>TODOS los campos</strong> con tus documentos de verificación.
-                <br><br>
-                <strong>Asegúrate de que:</strong>
-            </p>
-
-            <div style="background-color: #f9f9f9; padding: 15px; border-radius: 8px; margin-bottom: 25px; border-left: 4px solid #ff6b6b;">
-                <ul style="margin: 0; padding-left: 20px;">
-                    <li style="margin: 8px 0; color: #333;"><strong>Tu DNI/Cédula es válido y legible</strong></li>
-                    <li style="margin: 8px 0; color: #333;"><strong>El documento de verificación es en formato PDF, JPG o PNG</strong></li>
-                    <li style="margin: 8px 0; color: #333;"><strong>Incluyes tanto el frente como el dorso (si aplica)</strong></li>
-                    <li style="margin: 8px 0; color: #333;"><strong>Tu información es correcta y completa</strong></li>
-                </ul>
-            </div>
-
-            <form id="solicitudForm" enctype="multipart/form-data" data-turbo="false">
-                <input type="hidden" name="_csrf_token" value="{{ csrf_token('submit') }}">
-
-                <div class="form-group">
-                    <label for="dni">DNI/Cédula de Identidad <span style="color: #ff6b6b; font-weight: bold;">*</span></label>
-                    <input 
-                        type="text" 
-                        id="dni" 
-                        name="dni" 
-                        required 
-                        autofocus
-                        placeholder="Ej: 12345678Z"
-                        style="font-size: 16px;"
-                    >
-                    <small style="display: block; color: #595959; margin-top: 5px;">
-                        Número de identificación (obligatorio)
-                    </small>
-                </div>
-
-                <div class="form-group">
-                    <label for="documento">Documento de Verificación <span style="color: #ff6b6b; font-weight: bold;">*</span></label>
-                    <input 
-                        type="file" 
-                        id="documento" 
-                        name="documento" 
-                        accept=".pdf,.jpg,.jpeg,.png"
-                        required
-                        style="padding: 12px; border: 2px dashed #ccc; border-radius: 6px; width: 100%; box-sizing: border-box; cursor: pointer; font-size: 14px;"
-                    >
-                    <small style="display: block; color: #595959; margin-top: 5px;">
-                        PDF, JPG o PNG, hasta 5 MB. Es una demostración: usa un archivo de prueba, no tu DNI real.
-                    </small>
-                </div>
-
-                <button type="submit" class="btn-submit" style="width: 100%; font-size: 16px; padding: 12px;">
-                    📤 Enviar Solicitud
-                </button>
-            </form>
-
-            <div id="mensajeError" class="form-error" role="alert" style="display: none; margin-top: 15px;"></div>
+            <p>Un administrador tiene que aprobarla. Cuando lo haga, podrás publicar desde tu cuenta.</p>
         {% endif %}
-    </div>
+    {% else %}
+        <h1>Vende tus zapatillas</h1>
+        <p style="margin-bottom: 2rem;">Antes de publicar, un administrador comprueba quién eres. Rellena estos dos datos y verás la respuesta en tu cuenta.</p>
+        <form id="solicitudForm" enctype="multipart/form-data" data-turbo="false">
+            <input type="hidden" name="_csrf_token" value="{{ csrf_token('submit') }}">
+            <div class="campo">
+                <label for="dni">DNI o NIE</label>
+                <input type="text" id="dni" name="dni" required autofocus aria-describedby="ayudaDni">
+                <p class="nota" id="ayudaDni">Es una demostración: usa uno de prueba, como 12345678Z.</p>
+            </div>
+            <div class="campo">
+                <label for="documento">Documento</label>
+                <input type="file" id="documento" name="documento" accept=".pdf,.jpg,.jpeg,.png" required aria-describedby="ayudaDocumento">
+                <p class="nota" id="ayudaDocumento">PDF, JPG o PNG, hasta 5 MB. Sube un archivo de prueba, no tu DNI real.</p>
+            </div>
+            <p id="mensajeError" class="mal-texto" role="alert" style="margin-bottom: 1rem;"></p>
+            <button type="submit" class="boton ancho">Enviar solicitud</button>
+        </form>
+    {% endif %}
 </div>
-
-<style>
-    #documento::-webkit-file-upload-button {
-        background-color: #007bff;
-        color: white;
-        padding: 8px 16px;
-        border-radius: 4px;
-        border: none;
-        cursor: pointer;
-        font-weight: bold;
-    }
-
-    #documento::-webkit-file-upload-button:hover {
-        background-color: #0056b3;
-    }
-</style>
 
 <script>
 document.getElementById('solicitudForm')?.addEventListener('submit', async (e) => {
     e.preventDefault();
     const caja = document.getElementById('mensajeError');
     const boton = e.target.querySelector('button[type="submit"]');
-    caja.style.display = 'none';
+    caja.textContent = '';
     boton.disabled = true;
     try {
         await Tienda.api('{{ path('app_vendedor_solicitar') }}', { metodo: 'POST', datos: new FormData(e.target) });
         window.location.reload();
     } catch (error) {
         caja.textContent = error.message; // textContent, no innerHTML: el texto nunca se interpreta como HTML
-        caja.style.display = 'block';
         boton.disabled = false;
     }
 });
