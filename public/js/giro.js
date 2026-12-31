@@ -1,6 +1,6 @@
 /**
  * Zapatilla que se gira arrastrando. Son 24 fotos (una cada 15 grados) que se pintan en un <canvas>.
- * Sin JavaScript queda la primera foto. Con el teclado: flechas izquierda y derecha.
+ * Está quieta hasta que alguien la arrastra. Sin JavaScript queda la primera foto. Con el teclado: flechas izquierda y derecha.
  */
 window.Giro = (() => {
     const FOTOS = 24;
@@ -14,11 +14,11 @@ window.Giro = (() => {
         if (guardadas.has(modelo)) return guardadas.get(modelo);
         const fotos = Array.from({ length: FOTOS }, () => new Image());
         const orden = [0, 12, 6, 18, 3, 9, 15, 21, ...fotos.keys()].filter((n, i, todas) => todas.indexOf(n) === i);
-        const listas = Promise.all(orden.map((n) => {
+        orden.forEach((n) => {
             fotos[n].src = ruta(modelo, n);
-            return fotos[n].decode().then(() => { fotos[n].lista = true; }, () => {});
-        }));
-        const juego = { fotos, listas };
+            fotos[n].decode().then(() => { fotos[n].lista = true; }, () => {});
+        });
+        const juego = { fotos };
         guardadas.set(modelo, juego);
         return juego;
     }
@@ -59,7 +59,7 @@ window.Giro = (() => {
             animacion = requestAnimationFrame(paso);
         };
 
-        const poner = (nuevo, vuelta = true) => {
+        const poner = (nuevo) => {
             parar();
             actual = nuevo;
             juego = cargar(nuevo);
@@ -68,11 +68,6 @@ window.Giro = (() => {
             if (primera && !primera.src.includes(`/${nuevo}/`)) { caja.classList.remove('listo'); primera.src = ruta(nuevo, 0); }
             grados = 0;
             suyo.fotos[0].decode().then(() => { suyo.fotos[0].lista = true; if (juego === suyo && !animacion) pintar(); }, () => {});
-            suyo.listas.then(() => {
-                if (juego !== suyo || !vuelta || quieto.matches || arrastrando) return;
-                grados = -FOTOS; // una vuelta entera al cargar, para que se vea que gira
-                ir(0, 1700);
-            });
         };
 
         let arrastrando = false;

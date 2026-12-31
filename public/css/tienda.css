@@ -80,7 +80,7 @@ h3 { font-size: 1.0625rem; font-weight: 700; line-height: 1.25; }
 .elegir label:has(:checked) { text-decoration: underline; text-decoration-thickness: .09em; text-underline-offset: .13em; }
 .elegir input { position: absolute; opacity: 0; }
 .elegir label:has(:focus-visible) { outline: 3px solid currentColor; outline-offset: 2px; }
-.portada-ficha { text-align: right; max-width: 16rem; }
+.portada-ficha { text-align: right; max-width: 16rem; text-wrap: balance; }
 .portada-ficha .boton { background: var(--tinta); border-color: var(--tinta); margin-top: .9rem; transition: background-color .6s; }
 .portada-ficha .boton:hover { background: #000; border-color: #000; }
 

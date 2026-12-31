@@ -48,7 +48,7 @@ Hecho con apoyo de IA.
 
 - **Estilos:** cada plantilla llevaba sus estilos dentro y muchos se contradecían. Ahora todo está en `public/css/tienda.css` y las plantillas solo tienen contenido.
 - **Marcas:** se han quitado las fotos y los nombres de marcas reales. Las 12 zapatillas de ejemplo son de marcas inventadas (Zancal, Trotabarro y Bordillo) y sus fotos son imágenes en 3D hechas para el proyecto.
-- **Girar la zapatilla:** `public/js/giro.js` descarga 24 fotos y pinta en un `<canvas>` la que toca según cuánto se arrastra. Sin JavaScript queda una foto fija, y si el sistema pide menos movimiento no hay animación automática.
+- **Girar la zapatilla:** `public/js/giro.js` descarga 24 fotos y pinta en un `<canvas>` la que toca según cuánto se arrastra. No se mueve sola: solo gira al arrastrarla. Sin JavaScript queda una foto fija.
 - **Sin foto:** si un vendedor no sube imagen, la tarjeta lo dice. Antes ponía una foto de otra zapatilla descargada de otra web.
 - **Idioma:** quedaban textos en inglés en el registro y en los títulos de página.
 - **Quitado:** `ImageService`, que no usaba nadie, y `assets/styles/app.css`, que pisaba los estilos de las plantillas.
