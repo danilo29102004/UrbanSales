@@ -1,0 +1,34 @@
+{# Campos comunes de «Publicar» y «Editar». «datos» es la zapatilla o lo que se acaba de enviar. #}
+<div class="campo">
+    <label for="marca">Marca</label>
+    <input type="text" id="marca" name="marca" value="{{ datos.marca ?? '' }}" required>
+</div>
+<div class="campo">
+    <label for="modelo">Modelo</label>
+    <input type="text" id="modelo" name="modelo" value="{{ datos.modelo ?? '' }}" required>
+</div>
+<div class="dos">
+    <div class="campo">
+        <label for="talla">Talla (US)</label>
+        <input type="number" id="talla" name="talla" value="{{ datos.talla ?? '' }}" step="0.5" min="0" required>
+    </div>
+    <div class="campo">
+        <label for="precio">Precio en euros</label>
+        <input type="number" id="precio" name="precio" value="{{ datos.precio ?? '' }}" step="0.01" min="0" required>
+    </div>
+</div>
+<div class="dos">
+    <div class="campo">
+        <label for="stock">Unidades</label>
+        <input type="number" id="stock" name="stock" value="{{ datos.stock ?? '' }}" min="0" required>
+    </div>
+    <div class="campo">
+        <label for="categoria_id">Categoría</label>
+        <select id="categoria_id" name="categoria_id" required>
+            {% if not categoriaId %}<option value="">Elige una</option>{% endif %}
+            {% for categoria in categorias %}
+                <option value="{{ categoria.id }}" {{ categoriaId == categoria.id ? 'selected' }}>{{ categoria.nombre }}</option>
+            {% endfor %}
+        </select>
+    </div>
+</div>

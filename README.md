@@ -1,4 +1,4 @@
-# UrbanSales 👟
+# Urban Sole
 
 Marketplace de zapatillas de demostración, con pago simulado, donde cualquier usuario puede comprar y, tras la aprobación de un administrador, también vender.
 
@@ -16,6 +16,7 @@ Proyecto full stack con **Symfony 8**, **API Platform** y **PostgreSQL**, que ad
 **Compradores**
 - Registro, login y perfil editable
 - Catálogo con búsqueda, filtros, orden y fichas con varias imágenes
+- Zapatillas que se giran arrastrando (24 fotos en un `<canvas>`, sin librerías), también con el teclado
 - Carrito (añadir, actualizar cantidades, eliminar) y compra con **pago simulado**
 - Historial de pedidos
 
@@ -27,6 +28,10 @@ Proyecto full stack con **Symfony 8**, **API Platform** y **PostgreSQL**, que ad
 **Administración**
 - Revisión de solicitudes de vendedor: aprobar o rechazar
 - Listado de vendedores aprobados
+
+**Diseño**
+- Una sola hoja de estilos (`public/css/tienda.css`), tipografías servidas desde el propio proyecto y diseño adaptado a móvil
+- Las zapatillas de ejemplo son inventadas y están modeladas en 3D con Blender
 
 **API REST**
 - `/api/v1`: catálogo público de solo lectura con API Platform
@@ -72,7 +77,7 @@ docker compose up -d
 # Crear el esquema
 php bin/console doctrine:migrations:migrate
 
-# Cargar datos de prueba (opcional)
+# Cargar 12 zapatillas de ejemplo, de marcas inventadas (opcional)
 php bin/console app:seed-data
 
 # Arrancar el servidor

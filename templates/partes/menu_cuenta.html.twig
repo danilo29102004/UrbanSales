@@ -1,0 +1,9 @@
+{# Menú de «Mi cuenta». #}
+{% set ruta = app.current_route %}
+<ul class="cuenta-menu">
+    <li><a href="{{ path('app_mi_perfil') }}" {{ ruta == 'app_mi_perfil' ? 'aria-current="page"' }}>Mis datos</a></li>
+    <li><a href="{{ path('app_mi_perfil_editar') }}" {{ ruta == 'app_mi_perfil_editar' ? 'aria-current="page"' }}>Editar o cambiar la contraseña</a></li>
+    <li><a href="{{ path('app_pedidos') }}">Mis pedidos</a></li>
+    {% if usuario.esVendedorAprobado %}<li><a href="{{ path('app_vendedor_zapatillas_listar') }}">Mis zapatillas</a></li>{% endif %}
+    <li><a href="{{ path('app_auth_logout') }}" data-turbo="false">Cerrar sesión</a></li>
+</ul>

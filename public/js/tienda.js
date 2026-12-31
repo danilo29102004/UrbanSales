@@ -15,22 +15,10 @@ window.Tienda = (() => {
     const precio = (importe) => euros.format(Number(importe));
     const talla = (valor) => String(Number(valor)).replace('.', ',');
 
-    const FOTO = (id) => `https://images.unsplash.com/${id}?w=700&h=700&fit=crop`;
-    const FOTOS_DE_MARCA = {
-        nike: FOTO('photo-1460353581641-694ee11ff7f5'),
-        adidas: FOTO('photo-1556821552-5d6deb0c1819'),
-        puma: FOTO('photo-1460353581641-694ee11ff7f5'),
-        vans: FOTO('photo-1576209262819-45e6c88955ba'),
-        converse: FOTO('photo-1576209262819-45e6c88955ba'),
-    };
-
-    /** Foto de la zapatilla, o una de ejemplo de la marca si el vendedor no subió ninguna. */
-    function imagen(zapatilla) {
-        if (zapatilla.imagen) return zapatilla.imagen;
-        const marca = String(zapatilla.marca ?? '').toLowerCase();
-        const clave = Object.keys(FOTOS_DE_MARCA).find((m) => marca.includes(m));
-        return clave ? FOTOS_DE_MARCA[clave] : FOTO('photo-1542291026-7eec264c27ff');
-    }
+    /** Foto de la zapatilla, o un hueco que lo dice si el vendedor no subió ninguna. */
+    const foto = (z, texto = '') => z.imagen
+        ? `<img src="${esc(z.imagen)}" alt="${esc(texto)}" loading="lazy">`
+        : '<span class="sin-foto">Sin foto</span>';
 
     /**
      * Llama a nuestra API. Añade el token CSRF y, si algo va mal, lanza un Error con el mensaje para el usuario.
@@ -74,7 +62,9 @@ window.Tienda = (() => {
     }
 
     function contador(unidades) {
-        document.getElementById('cartCount').textContent = unidades;
+        const marca = document.getElementById('cartCount');
+        marca.textContent = unidades;
+        marca.toggleAttribute('data-vacio', !Number(unidades));
     }
 
     async function agregar(id) {
@@ -93,20 +83,21 @@ window.Tienda = (() => {
         }
     }
 
-    function tarjeta(z) {
+    /** conStock: enseña cuántas quedan en vez de la marca y la talla solas. */
+    function tarjeta(z, conStock = false) {
+        const quedan = conStock ? `. ${Number(z.stock) === 1 ? 'Queda 1' : `Quedan ${Number(z.stock)}`}` : '';
         return `
             <article class="product-card">
                 <a href="/zapatillas/${Number(z.id)}" class="product-link">
-                    <div class="product-image"><img src="${esc(imagen(z))}" alt="" loading="lazy"></div>
-                    <div class="product-info">
-                        <div class="product-category">${esc(z.marca)}</div>
+                    <div class="product-image">${foto(z)}</div>
+                    <div class="product-datos">
                         <h3 class="product-name">${esc(z.modelo)}</h3>
-                        <div class="product-size">Talla ${esc(talla(z.talla))} US</div>
                         <div class="product-price">${esc(precio(z.precio))}</div>
+                        <div class="product-meta">${esc(z.marca)}, talla ${esc(talla(z.talla))} US${esc(quedan)}</div>
                     </div>
                 </a>
                 ${z.stock > 0
-                    ? `<button type="button" class="product-buy" data-agregar="${Number(z.id)}" aria-label="Añadir al carrito: ${esc(z.modelo)}">Añadir</button>`
+                    ? `<button type="button" class="enlace product-buy" data-agregar="${Number(z.id)}" aria-label="Añadir al carrito: ${esc(z.modelo)}">Añadir</button>`
                     : '<span class="product-soldout">Agotada</span>'}
             </article>`;
     }
@@ -119,5 +110,5 @@ window.Tienda = (() => {
         agregar(Number(boton.dataset.agregar)).finally(() => { boton.disabled = false; });
     });
 
-    return { esc, precio, talla, imagen, api, aviso, contador, agregar, tarjeta };
+    return { esc, precio, talla, foto, api, aviso, contador, agregar, tarjeta };
 })();

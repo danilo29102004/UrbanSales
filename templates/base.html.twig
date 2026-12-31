@@ -2,447 +2,70 @@
 <html lang="es">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{% block title %}Urban Sole · Tienda de zapatillas{% endblock %}</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}Urban Sole, compra y venta de zapatillas{% endblock %}</title>
+    <meta name="description" content="Compra zapatillas a otros aficionados o pon a la venta las tuyas. Proyecto de demostración.">
     <meta name="csrf-token" content="{{ csrf_token('submit') }}">
+    <link rel="icon" href="{{ asset('img/icono.svg') }}" type="image/svg+xml">
+    <link rel="preload" href="{{ asset('fuentes/sofia-sans-extra-condensed.woff2') }}" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="{{ asset('css/tienda.css') }}">
     <script src="{{ asset('js/tienda.js') }}"></script>
-    <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-
-        body {
-            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
-            background: #fcf9f8;
-            color: #1c1b1b;
-            font-weight: 400;
-        }
-
-        /* HEADER */
-        header {
-            background: #fff;
-            border-bottom: 2px solid #f0f0f0;
-            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
-            position: sticky;
-            top: 0;
-            z-index: 1000;
-            padding: 24px 24px;
-        }
-
-        .header-wrapper {
-            max-width: 1440px;
-            margin: 0 auto;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 32px;
-        }
-
-        .header-left {
-            display: flex;
-            align-items: center;
-            gap: 32px;
-        }
-
-        .logo {
-            font-size: 20px;
-            font-weight: 900;
-            color: #000;
-            text-decoration: none;
-            display: flex;
-            align-items: center;
-            gap: 6px;
-            flex-shrink: 0;
-            letter-spacing: -0.02em;
-            font-style: italic;
-            text-transform: uppercase;
-            font-family: 'Spline Sans', sans-serif;
-            tracking-tighter: true;
-        }
-
-        nav {
-            display: none;
-        }
-
-        @media (min-width: 1024px) {
-            nav {
-                display: flex;
-                list-style: none;
-            }
-
-            nav ul {
-                display: flex;
-                list-style: none;
-                gap: 32px;
-            }
-
-            nav a {
-                text-decoration: none;
-                color: #595959;
-                font-size: 12px;
-                font-weight: 700;
-                text-transform: uppercase;
-                letter-spacing: 0.05em;
-                transition: color 0.2s;
-                position: relative;
-                font-family: 'Spline Sans', sans-serif;
-                padding-bottom: 8px;
-            }
-
-            nav a:hover {
-                color: #00ff00;
-            }
-
-            nav a.active {
-                color: #000;
-                border-bottom: 2px solid #000;
-                padding-bottom: 6px;
-            }
-        }
-
-        .header-center {
-            flex: 1;
-            max-width: 320px;
-            display: none;
-        }
-
-        @media (min-width: 768px) {
-            .header-center {
-                display: block;
-            }
-        }
-
-        .search-box {
-            width: 100%;
-            padding: 8px 12px;
-            background: #f5f5f5;
-            border: 1px solid #e5e5e5;
-            font-size: 12px;
-            font-weight: 600;
-            transition: all 0.2s;
-            font-family: inherit;
-        }
-
-        .search-box:focus {
-            outline: none;
-            border-color: #000;
-            background: #fff;
-        }
-
-        .search-box::placeholder {
-            color: #595959;
-        }
-
-        .header-right {
-            display: flex;
-            align-items: center;
-            gap: 24px;
-            flex-shrink: 0;
-        }
-
-        .header-icons {
-            display: flex;
-            gap: 20px;
-        }
-
-        .icon-button {
-            background: none;
-            border: none;
-            cursor: pointer;
-            position: relative;
-            font-size: 20px;
-            color: #000;
-            transition: color 0.2s;
-            padding: 0;
-        }
-
-        .icon-button:hover {
-            color: #00ff00;
-        }
-
-        .cart-badge {
-            position: absolute;
-            top: -8px;
-            right: -12px;
-            background: #00ff00;
-            color: #000;
-            border-radius: 50%;
-            width: 18px;
-            height: 18px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 10px;
-            font-weight: 900;
-        }
-
-        .login-button {
-            background: #fff;
-            border: 1px solid #000;
-            color: #000;
-            padding: 8px 16px;
-            font-size: 11px;
-            font-weight: 700;
-            text-transform: uppercase;
-            letter-spacing: 0.05em;
-            cursor: pointer;
-            transition: all 0.2s;
-            font-family: inherit;
-            display: none;
-        }
-
-        @media (min-width: 768px) {
-            .login-button {
-                display: block;
-            }
-        }
-
-        .login-button:hover {
-            background: #000;
-            color: #fff;
-        }
-            align-items: center;
-            justify-content: center;
-            font-weight: 700;
-            cursor: pointer;
-            font-size: 12px;
-        }
-
-        .btn-login {
-            padding: 8px 16px;
-            background: transparent;
-            color: #000;
-            border: 1px solid #000;
-            border-radius: 0;
-            text-decoration: none;
-            font-size: 11px;
-            font-weight: 700;
-            cursor: pointer;
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-            transition: all 0.2s;
-        }
-
-        .btn-login:hover {
-            background: #000;
-            color: white;
-        }
-
-        main {
-            max-width: 1400px;
-            margin: 0 auto;
-            padding: 0 20px;
-        }
-
-        footer {
-            background: #000;
-            margin-top: 80px;
-            border-top: 1px solid #222;
-        }
-
-        .footer-content {
-            max-width: 1400px;
-            margin: 0 auto;
-            padding: 40px 20px;
-            display: grid;
-            grid-template-columns: repeat(5, 1fr);
-            gap: 40px;
-        }
-
-        .footer-section h4 {
-            font-size: 11px;
-            font-weight: 700;
-            margin-bottom: 15px;
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-            color: #00ff00;
-        }
-
-        .footer-section ul {
-            list-style: none;
-        }
-
-        .footer-section a {
-            color: #595959;
-            font-size: 12px;
-            text-decoration: none;
-            display: block;
-            margin-bottom: 10px;
-            transition: color 0.2s;
-        }
-
-        .footer-section a:hover {
-            color: #fff;
-        }
-
-        .footer-bottom {
-            border-top: 1px solid #222;
-            padding-top: 20px;
-            margin-top: 20px;
-            text-align: center;
-            color: #595959;
-            font-size: 12px;
-        }
-
-        @media (max-width: 768px) {
-            .header-top {
-                gap: 10px;
-            }
-
-            header {
-                padding: 20px 16px;
-            }
-
-            .header-wrapper {
-                gap: 16px;
-            }
-
-            nav ul {
-                display: none;
-            }
-
-            .search-container {
-                flex: 0.5;
-            }
-
-            .footer-content {
-                grid-template-columns: repeat(2, 1fr);
-                gap: 20px;
-            }
-        }
-
-        .demo-bar {
-            background: #fff3cd;
-            color: #4d3800;
-            padding: 8px 24px;
-            font-size: 13px;
-            text-align: center;
-        }
-
-        /* Mensaje breve (Tienda.aviso) */
-        .aviso {
-            position: fixed;
-            right: 20px;
-            bottom: 20px;
-            max-width: min(360px, calc(100vw - 40px));
-            padding: 14px 18px;
-            background: #000;
-            color: #fff;
-            font-size: 14px;
-            visibility: hidden;
-            z-index: 1000;
-        }
-
-        .aviso.visible { visibility: visible; }
-        .aviso.error { background: #b3261e; }
-
-        /* Texto solo para lectores de pantalla */
-        .solo-lector { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-
-        /* Tarjeta de zapatilla (Tienda.tarjeta) */
-        .product-card { display: flex; flex-direction: column; }
-        .product-link { color: inherit; text-decoration: none; flex-grow: 1; }
-        .product-card .product-image { background: #f5f5f5; height: 220px; }
-        .product-card .product-image img { width: 100%; height: 100%; object-fit: cover; display: block; }
-        .product-card .product-size { font-size: 12px; color: #595959; margin-bottom: 8px; }
-        .product-card .product-buy,
-        .product-card .product-soldout {
-            display: block;
-            position: static;
-            margin: 0 16px 16px;
-            padding: 12px;
-            font-size: 12px;
-            font-weight: 700;
-            text-align: center;
-            text-transform: uppercase;
-        }
-        .product-card .product-buy { background: #000; color: #fff; border: 0; cursor: pointer; }
-        .product-card .product-buy:hover { background: #333; }
-        .product-card .product-soldout { background: #ececec; color: #595959; }
-
-        /* El precio, la marca y el nombre de la tarjeta se ven igual en todas las páginas. */
-        .product-card { background: #fff; border: 1px solid #e5e5e5; }
-        .product-card .product-info { padding: 16px; display: block; }
-        .product-card .product-category { font-size: 11px; color: #595959; text-transform: uppercase; }
-        .product-card .product-name { font-size: 13px; font-weight: 600; margin: 4px 0 8px; }
-        .product-card .product-price { font-size: 15px; font-weight: 700; margin: 0; }
-
-        .header-wrapper { padding-top: 12px; padding-bottom: 12px; }
-        .header-right a { text-decoration: none; }
-
-        @media (max-width: 768px) {
-            .header-wrapper { flex-wrap: wrap; }
-            .header-left { flex-wrap: wrap; }
-            header nav ul { display: flex; flex-wrap: wrap; gap: 8px 16px; }
-            .header-center { order: 3; flex-basis: 100%; }
-            .header-center .search-box { width: 100%; }
-        }
-
-        a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible {
-            outline: 3px solid #1a73e8;
-            outline-offset: 2px;
-        }
-    </style>
-    {% block stylesheets %}{% endblock %}
+    <script src="{{ asset('js/giro.js') }}"></script>
     {% block javascripts %}
         {% block importmap %}{{ importmap('app') }}{% endblock %}
     {% endblock %}
 </head>
-<body>
-    <div class="demo-bar">Proyecto de demostración: los pagos son simulados y no se envía ningún producto.</div>
+<body class="{% block clase %}{% endblock %}">
+    <a class="solo-lector" href="#contenido">Saltar al contenido</a>
+    <div class="demo-bar">Proyecto de demostración: marcas inventadas, pagos simulados y ningún envío.</div>
 
-    <!-- HEADER -->
-    <header>
-        <div class="header-wrapper">
-            <div class="header-left">
-                <a href="{{ path('app_home') }}" class="logo">URBAN SOLE</a>
+    {% set ruta = app.current_route %}
+    {% set enlaces %}
+        <li><a href="{{ path('app_zapatillas_list') }}" {{ ruta == 'app_zapatillas_list' ? 'aria-current="page"' }}>Catálogo</a></li>
+        <li><a href="{{ path(app.user and app.user.esVendedorAprobado ? 'app_vendedor_zapatillas_listar' : 'app_vendedor_solicitar_formulario') }}" {{ ruta starts with 'app_vendedor' ? 'aria-current="page"' }}>Vender</a></li>
+        {% if app.user %}<li><a href="{{ path('app_pedidos') }}" {{ ruta starts with 'app_pedido' ? 'aria-current="page"' }}>Mis pedidos</a></li>{% endif %}
+        {% if is_granted('ROLE_ADMIN') %}<li><a href="{{ path('app_admin_vendedores') }}" {{ ruta starts with 'app_admin' ? 'aria-current="page"' }}>Administrar</a></li>{% endif %}
+    {% endset %}
+    {% set buscador %}
+        <form class="buscar" action="{{ path('app_zapatillas_list') }}" method="get" role="search">
+            <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="8.5" cy="8.5" r="6"/><path d="m13 13 5 5"/></svg>
+            <input type="search" name="q" placeholder="Marca o modelo" aria-label="Buscar por marca o modelo" value="{{ app.request.query.all.q|default('') is iterable ? '' : app.request.query.all.q|default('') }}">
+        </form>
+    {% endset %}
 
-                <nav aria-label="Principal">
-                    <ul>
-                        <li><a href="{{ path('app_zapatillas_list') }}" class="{% if app.current_route == 'app_zapatillas_list' %}active{% endif %}">CATÁLOGO</a></li>
-                        {% if app.user %}
-                            <li><a href="{{ path('app_pedidos') }}" class="{% if app.current_route == 'app_pedidos' %}active{% endif %}">MIS PEDIDOS</a></li>
-                            <li><a href="{{ path('app_vendedor_panel') }}">VENDER</a></li>
-                        {% endif %}
-                        {% if is_granted('ROLE_ADMIN') %}
-                            <li><a href="{{ path('app_admin_vendedores') }}">ADMINISTRAR</a></li>
-                        {% endif %}
-                    </ul>
-                </nav>
-            </div>
-
-            <form class="header-center" action="{{ path('app_zapatillas_list') }}" method="get" role="search">
-                <input type="search" name="q" class="search-box" placeholder="Buscar marca o modelo" aria-label="Buscar marca o modelo" value="{{ app.request.query.all.q|default('') is iterable ? '' : app.request.query.all.q|default('') }}">
-            </form>
-
-            <div class="header-right">
-                <div class="header-icons">
-                    <a class="icon-button" href="{{ path('app_carrito') }}" aria-label="Carrito" title="Carrito">
-                        🛒
-                        <span class="cart-badge" id="cartCount">0</span>
-                    </a>
-                    <a class="icon-button" href="{{ path('app_mi_perfil') }}" aria-label="Mi perfil" title="Mi perfil">👤</a>
-                </div>
-
+    <header class="cabecera">
+        <div class="cabecera-fila">
+            <a href="{{ path('app_home') }}" class="logo">Urban Sole</a>
+            <nav aria-label="Principal"><ul>{{ enlaces }}</ul></nav>
+            {{ buscador }}
+            <div class="cuenta">
                 {% if app.user %}
-                    <a href="{{ path('app_auth_logout') }}" class="login-button" data-turbo="false">Cerrar sesión</a>
+                    <a class="solo-ancho" href="{{ path('app_mi_perfil') }}" {{ ruta starts with 'app_mi_perfil' ? 'aria-current="page"' }}>Mi cuenta</a>
                 {% else %}
-                    <a href="{{ path('app_auth_login') }}" class="login-button">Iniciar sesión</a>
+                    <a class="solo-ancho" href="{{ path('app_auth_login') }}" {{ ruta == 'app_auth_login' ? 'aria-current="page"' }}>Entrar</a>
                 {% endif %}
+                <a href="{{ path('app_carrito') }}" {{ ruta == 'app_carrito' ? 'aria-current="page"' }}>Carrito <span id="cartCount" data-vacio>0</span></a>
             </div>
+            <details class="menu">
+                <summary>Menú</summary>
+                <div>
+                    {{ buscador }}
+                    <ul>
+                        {{ enlaces }}
+                        <li>{% if app.user %}<a href="{{ path('app_mi_perfil') }}">Mi cuenta</a>{% else %}<a href="{{ path('app_auth_login') }}">Entrar</a>{% endif %}</li>
+                    </ul>
+                </div>
+            </details>
         </div>
     </header>
 
-    <main>
+    <main id="contenido">
         {% block body %}{% endblock %}
     </main>
 
-    <footer>
-        <div class="footer-bottom">
-            <strong>© {{ 'now'|date('Y') }} URBAN SOLE</strong> · Proyecto de demostración, no es una tienda real.
-        </div>
+    <footer class="pie">
+        <span class="logo">Urban Sole</span>
+        <p>Proyecto de demostración, no es una tienda real. Las marcas son inventadas y las zapatillas de ejemplo están modeladas en 3D.</p>
     </footer>
 
     <div id="aviso" class="aviso" role="status" aria-live="polite"></div>
